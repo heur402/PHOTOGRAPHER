@@ -4,6 +4,7 @@ import Sidebar from '../component/Sidebar';
 import TopBar from '../component/TopBar';
 import PhotosView from '../component/PhotosView';
 import AlbumsView from '../component/AlbumsView';
+import AlbumDetailView from '../component/AlbumDetailView';
 import FavoritesView from '../component/FavoritesView';
 import TrashView from '../component/TrashView';
 import UploadModal from '../component/UploadModal';
@@ -11,44 +12,76 @@ import CreateAlbumModal from '../component/CreateAlbumModal';
 import SettingsView from '../component/SettingsView';
 
 const HomePage = () => {
-  const [activeTab, setActiveTab] = useState('photos');
-  const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
+  const [activeTab, setActiveTab]                   = useState('photos');
+  const [isUploadModalOpen, setIsUploadModalOpen]   = useState(false);
   const [isCreateAlbumModalOpen, setIsCreateAlbumModalOpen] = useState(false);
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen]           = useState(false);
+  const [selectedAlbum, setSelectedAlbum]           = useState(null); // album detail
+  const [mediaRefreshKey, setMediaRefreshKey]       = useState(0);
+  const [albumRefreshKey, setAlbumRefreshKey]       = useState(0);
 
   const location = useLocation();
 
+  const handleUploadSuccess = () => {
+    setMediaRefreshKey(k => k + 1);
+  };
+
+  const handleAlbumCreated = () => {
+    setAlbumRefreshKey(k => k + 1);
+  };
+
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+    setSelectedAlbum(null); // reset album detail when switching tabs
+  };
+
   const renderContent = () => {
-    // Show settings if on /setting route
-    if (location.pathname === '/setting') {
-      return <SettingsView />;
+    if (location.pathname === '/setting') return <SettingsView />;
+
+    // Album detail view
+    if (activeTab === 'albums' && selectedAlbum) {
+      return (
+        <AlbumDetailView
+          album={selectedAlbum}
+          onBack={() => setSelectedAlbum(null)}
+          onMediaClick={() => {}}
+        />
+      );
     }
 
     switch (activeTab) {
-      case 'photos':    return <PhotosView />;
-      case 'albums':    return <AlbumsView onCreateAlbumClick={() => setIsCreateAlbumModalOpen(true)} />;
-      case 'favorites': return <FavoritesView />;
-      case 'trash':     return <TrashView />;
-      case 'setting':   return <SettingsView />;
-      default:          return <PhotosView />;
+      case 'photos':
+        return <PhotosView refreshKey={mediaRefreshKey} />;
+      case 'albums':
+        return (
+          <AlbumsView
+            refreshKey={albumRefreshKey}
+            onCreateAlbumClick={() => setIsCreateAlbumModalOpen(true)}
+            onAlbumClick={(album) => setSelectedAlbum(album)}
+          />
+        );
+      case 'favorites':
+        return <FavoritesView refreshKey={mediaRefreshKey} />;
+      case 'trash':
+        return <TrashView refreshKey={mediaRefreshKey} />;
+      case 'setting':
+        return <SettingsView />;
+      default:
+        return <PhotosView refreshKey={mediaRefreshKey} />;
     }
-  };
-
-  const handleCreateAlbum = (albumName) => {
-    console.log("Creating album:", albumName);
   };
 
   return (
     <div className="h-screen w-full overflow-hidden bg-[#FAFAFA] font-sans text-gray-900">
 
-      <TopBar 
-        onUploadClick={() => setIsUploadModalOpen(true)} 
-        onMenuClick={() => setIsSidebarOpen(true)} 
+      <TopBar
+        onUploadClick={() => setIsUploadModalOpen(true)}
+        onMenuClick={() => setIsSidebarOpen(true)}
       />
 
-      <Sidebar 
-        activeTab={activeTab} 
-        setActiveTab={setActiveTab} 
+      <Sidebar
+        activeTab={activeTab}
+        setActiveTab={handleTabChange}
         isOpen={isSidebarOpen}
         setIsOpen={setIsSidebarOpen}
         onUploadClick={() => setIsUploadModalOpen(true)}
@@ -61,15 +94,16 @@ const HomePage = () => {
         </div>
       </main>
 
-      <UploadModal 
-        isOpen={isUploadModalOpen} 
-        onClose={() => setIsUploadModalOpen(false)} 
+      <UploadModal
+        isOpen={isUploadModalOpen}
+        onClose={() => setIsUploadModalOpen(false)}
+        onUploadSuccess={handleUploadSuccess}
       />
 
-      <CreateAlbumModal 
+      <CreateAlbumModal
         isOpen={isCreateAlbumModalOpen}
         onClose={() => setIsCreateAlbumModalOpen(false)}
-        onCreate={handleCreateAlbum}
+        onCreate={handleAlbumCreated}
       />
     </div>
   );
