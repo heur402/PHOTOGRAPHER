@@ -108,8 +108,8 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
               uploading
                 ? 'opacity-40 cursor-not-allowed border-gray-200'
                 : isDragging
-                  ? 'border-brand bg-red-50 cursor-copy'
-                  : 'border-gray-300 hover:border-brand hover:bg-gray-50 cursor-pointer'
+                ? 'border-red-500 bg-red-50 cursor-copy'
+                : 'border-gray-300 hover:border-red-500 hover:bg-gray-50 cursor-pointer'
             }`}
           >
             <input
