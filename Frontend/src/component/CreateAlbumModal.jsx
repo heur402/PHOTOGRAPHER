@@ -1,23 +1,31 @@
-import React, { useState } from 'react';
-import { X, FolderPlus } from 'lucide-react';
+import { useState } from 'react';
+import { X, FolderPlus, Loader2 } from 'lucide-react';
+import { createAlbum } from '../services/albumService';
 
 const CreateAlbumModal = ({ isOpen, onClose, onCreate }) => {
   const [albumName, setAlbumName] = useState('');
   const [description, setDescription] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (albumName.trim() === '') return;
-    
-    // Pass the new album data back to the parent component
-    onCreate({ name: albumName, description });
-    
-    // Reset form and close
-    setAlbumName('');
-    setDescription('');
-    onClose();
+    if (!albumName.trim()) return;
+    setLoading(true);
+    setError('');
+    try {
+      const album = await createAlbum({ name: albumName, description });
+      onCreate(album);
+      setAlbumName('');
+      setDescription('');
+      onClose();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -76,20 +84,22 @@ const CreateAlbumModal = ({ isOpen, onClose, onCreate }) => {
             </div>
           </div>
 
+          {error && <p className="text-sm text-red-500 px-6">{error}</p>}
           {/* Footer */}
           <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex justify-end gap-3">
-            <button 
+            <button
               type="button"
               onClick={onClose}
               className="px-5 py-2.5 rounded-lg font-medium text-gray-600 hover:bg-gray-200 transition-colors"
             >
               Cancel
             </button>
-            <button 
+            <button
               type="submit"
-              disabled={!albumName.trim()}
-              className="px-6 py-2.5 rounded-lg font-medium bg-black text-white hover:bg-gray-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={!albumName.trim() || loading}
+              className="px-6 py-2.5 rounded-lg font-medium bg-black text-white hover:bg-gray-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
             >
+              {loading && <Loader2 size={15} className="animate-spin" />}
               Create Album
             </button>
           </div>
