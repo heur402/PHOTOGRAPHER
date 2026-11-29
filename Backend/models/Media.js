@@ -1,0 +1,17 @@
+const mongoose = require('mongoose');
+
+const mediaSchema = new mongoose.Schema(
+  {
+    originalName: { type: String, required: true },
+    mimetype:     { type: String, required: true },
+    size:         { type: Number, required: true },
+    type:         { type: String, enum: ['image', 'video'], required: true },
+    data:         { type: String, required: true }, // Base64 encoded file
+    uploadedBy:   { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    isFavorite:   { type: Boolean, default: false },
+    inTrash:      { type: Boolean, default: false },
+  },
+  { timestamps: true }
+);
+
+module.exports = mongoose.model('Media', mediaSchema);

@@ -4,9 +4,11 @@ import Sidebar from '../component/Sidebar';
 import TopBar from '../component/TopBar';
 import PhotosView from '../component/PhotosView';
 import AlbumsView from '../component/AlbumsView';
+import FavoritesView from '../component/FavoritesView';
+import TrashView from '../component/TrashView';
 import UploadModal from '../component/UploadModal';
 import CreateAlbumModal from '../component/CreateAlbumModal';
-import SettingsView from '../component/SettingsView'; // Import
+import SettingsView from '../component/SettingsView';
 
 const HomePage = () => {
   const [activeTab, setActiveTab] = useState('photos');
@@ -23,14 +25,12 @@ const HomePage = () => {
     }
 
     switch (activeTab) {
-      case 'photos': 
-        return <PhotosView />;
-      case 'albums': 
-        return <AlbumsView onCreateAlbumClick={() => setIsCreateAlbumModalOpen(true)} />;
-      case 'setting':
-        return <SettingsView />
-      default: 
-        return <PhotosView />; 
+      case 'photos':    return <PhotosView />;
+      case 'albums':    return <AlbumsView onCreateAlbumClick={() => setIsCreateAlbumModalOpen(true)} />;
+      case 'favorites': return <FavoritesView />;
+      case 'trash':     return <TrashView />;
+      case 'setting':   return <SettingsView />;
+      default:          return <PhotosView />;
     }
   };
 
