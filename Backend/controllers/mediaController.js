@@ -43,7 +43,6 @@ const getMedia = async (req, res) => {
   try {
     const media = await Media.find({ uploadedBy: req.user._id, inTrash: false })
       .sort({ createdAt: -1 })
-      .select('-data'); // exclude Base64 from list — fetched individually
     res.json(media);
   } catch (err) {
     console.error('getMedia error:', err.message);
@@ -113,8 +112,7 @@ const restoreMedia = async (req, res) => {
 const getTrash = async (req, res) => {
   try {
     const media = await Media.find({ uploadedBy: req.user._id, inTrash: true })
-      .sort({ updatedAt: -1 })
-      .select('-data');
+      .sort({ updatedAt: -1 });
     res.json(media);
   } catch (err) {
     console.error('getTrash error:', err.message);
@@ -126,8 +124,7 @@ const getTrash = async (req, res) => {
 const getFavorites = async (req, res) => {
   try {
     const media = await Media.find({ uploadedBy: req.user._id, isFavorite: true, inTrash: false })
-      .sort({ createdAt: -1 })
-      .select('-data');
+      .sort({ createdAt: -1 });
     res.json(media);
   } catch (err) {
     console.error('getFavorites error:', err.message);

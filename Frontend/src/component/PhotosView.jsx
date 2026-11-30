@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Play, Image as ImageIcon, Video, Star, Check } from 'lucide-react';
-import SelectionActionBar from './SelectionActionBar';
-import { fetchMedia, toggleFavorite, moveToTrash } from '../services/mediaService';
+import { fetchMedia } from '../services/mediaService';
 
 const groupByDate = (items) => {
   const map = {};
@@ -10,23 +9,20 @@ const groupByDate = (items) => {
     const today = new Date();
     const yesterday = new Date();
     yesterday.setDate(today.getDate() - 1);
-
     let label;
     if (d.toDateString() === today.toDateString()) label = 'Today';
     else if (d.toDateString() === yesterday.toDateString()) label = 'Yesterday';
     else label = d.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
-
     if (!map[label]) map[label] = [];
     map[label].push(item);
   });
   return Object.entries(map).map(([date, items]) => ({ date, items }));
 };
 
-const PhotosView = ({ onMediaClick, refreshKey }) => {
-  const [media, setMedia]           = useState([]);
-  const [loading, setLoading]       = useState(true);
+const PhotosView = ({ onMediaClick, refreshKey, selectedIds, setSelectedIds }) => {
+  const [media, setMedia]               = useState([]);
+  const [loading, setLoading]           = useState(true);
   const [activeFilter, setActiveFilter] = useState('All');
-  const [selectedIds, setSelectedIds]   = useState([]);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -54,19 +50,9 @@ const PhotosView = ({ onMediaClick, refreshKey }) => {
   const toggleGroupSelection = (items) => {
     const ids = items.map(i => i._id);
     const allSelected = ids.every(id => selectedIds.includes(id));
-    setSelectedIds(prev => allSelected ? prev.filter(id => !ids.includes(id)) : [...new Set([...prev, ...ids])]);
-  };
-
-  const handleFavorite = async () => {
-    await Promise.all(selectedIds.map(id => toggleFavorite(id)));
-    setSelectedIds([]);
-    load();
-  };
-
-  const handleTrash = async () => {
-    await Promise.all(selectedIds.map(id => moveToTrash(id)));
-    setSelectedIds([]);
-    load();
+    setSelectedIds(prev =>
+      allSelected ? prev.filter(id => !ids.includes(id)) : [...new Set([...prev, ...ids])]
+    );
   };
 
   if (loading) return (
@@ -76,7 +62,7 @@ const PhotosView = ({ onMediaClick, refreshKey }) => {
   );
 
   return (
-    <div className="animate-fade-in relative min-h-screen pb-24">
+    <div className="animate-fade-in">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:justify-between md:items-end gap-4 mb-6">
         <div>
@@ -140,19 +126,18 @@ const PhotosView = ({ onMediaClick, refreshKey }) => {
                 return (
                   <div
                     key={item._id}
-                    onClick={() => onMediaClick?.(item)}
+                    onClick={() => onMediaClick?.(item, filtered)}
                     className={`group relative aspect-square rounded-xl overflow-hidden cursor-pointer bg-gray-200 transition-all ${
                       isSelected ? 'ring-4 ring-brand ring-offset-2' : ''
                     }`}
                   >
                     <img
-                      src={item.data || item.url}
+                      src={item.data}
                       alt={item.originalName}
                       className={`w-full h-full object-cover transition-transform duration-300 ${isSelected ? 'scale-105' : 'group-hover:scale-105'}`}
                     />
                     {isSelected && <div className="absolute inset-0 bg-black/20" />}
 
-                    {/* Checkbox */}
                     <button
                       onClick={(e) => toggleSelection(e, item._id)}
                       className={`absolute top-2 left-2 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all z-10 ${
@@ -162,14 +147,12 @@ const PhotosView = ({ onMediaClick, refreshKey }) => {
                       {isSelected && <Check size={14} className="text-white" />}
                     </button>
 
-                    {/* Video badge */}
                     {item.type === 'video' && (
                       <div className="absolute bottom-2 left-2 bg-black/60 backdrop-blur-sm text-white px-2 py-1 rounded text-xs flex items-center gap-1">
                         <Play size={10} className="fill-white" /> Video
                       </div>
                     )}
 
-                    {/* Favorite star */}
                     {item.isFavorite && (
                       <Star className="absolute top-2 right-2 text-yellow-400 fill-yellow-400 drop-shadow-md" size={18} />
                     )}
@@ -180,14 +163,6 @@ const PhotosView = ({ onMediaClick, refreshKey }) => {
           </div>
         );
       })}
-
-      <SelectionActionBar
-        selectedCount={selectedIds.length}
-        onClear={() => setSelectedIds([])}
-        onFavorite={handleFavorite}
-        onAddToAlbum={() => console.log('Add to album', selectedIds)}
-        onMoveToTrash={handleTrash}
-      />
     </div>
   );
 };

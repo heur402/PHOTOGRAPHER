@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { ArrowLeft, Plus, Play, Trash2, Check, FolderOpen } from 'lucide-react';
 import { fetchAlbumById, removeFromAlbum } from '../services/albumService';
-import { fetchMedia, fetchMediaById } from '../services/mediaService';
+import { fetchMedia } from '../services/mediaService';
 import AddToAlbumModal from './AddToAlbumModal';
 
 const AlbumDetailView = ({ album, onBack, onMediaClick }) => {

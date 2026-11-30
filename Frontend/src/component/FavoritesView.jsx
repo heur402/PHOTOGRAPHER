@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Star, Play, Check, Image as ImageIcon } from 'lucide-react';
-import SelectionActionBar from './SelectionActionBar';
-import { fetchFavorites, toggleFavorite, moveToTrash } from '../services/mediaService';
+import { Star, Play, Check } from 'lucide-react';
+import { fetchFavorites } from '../services/mediaService';
 
 const groupByDate = (items) => {
   const map = {};
@@ -20,10 +19,9 @@ const groupByDate = (items) => {
   return Object.entries(map).map(([date, items]) => ({ date, items }));
 };
 
-const FavoritesView = ({ onMediaClick, refreshKey }) => {
-  const [media, setMedia]         = useState([]);
-  const [loading, setLoading]     = useState(true);
-  const [selectedIds, setSelectedIds] = useState([]);
+const FavoritesView = ({ onMediaClick, refreshKey, selectedIds, setSelectedIds }) => {
+  const [media, setMedia]     = useState([]);
+  const [loading, setLoading] = useState(true);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -45,19 +43,9 @@ const FavoritesView = ({ onMediaClick, refreshKey }) => {
   const toggleGroupSelection = (items) => {
     const ids = items.map(i => i._id);
     const allSelected = ids.every(id => selectedIds.includes(id));
-    setSelectedIds(prev => allSelected ? prev.filter(id => !ids.includes(id)) : [...new Set([...prev, ...ids])]);
-  };
-
-  const handleUnfavorite = async () => {
-    await Promise.all(selectedIds.map(id => toggleFavorite(id)));
-    setSelectedIds([]);
-    load();
-  };
-
-  const handleTrash = async () => {
-    await Promise.all(selectedIds.map(id => moveToTrash(id)));
-    setSelectedIds([]);
-    load();
+    setSelectedIds(prev =>
+      allSelected ? prev.filter(id => !ids.includes(id)) : [...new Set([...prev, ...ids])]
+    );
   };
 
   if (loading) return (
@@ -67,7 +55,7 @@ const FavoritesView = ({ onMediaClick, refreshKey }) => {
   );
 
   return (
-    <div className="animate-fade-in relative min-h-screen pb-24">
+    <div className="animate-fade-in">
       <div className="mb-6">
         <h1 className="text-2xl md:text-3xl font-semibold text-gray-900 flex items-center gap-3">
           Favorites
@@ -111,12 +99,16 @@ const FavoritesView = ({ onMediaClick, refreshKey }) => {
                 return (
                   <div
                     key={item._id}
-                    onClick={() => onMediaClick?.(item)}
+                    onClick={() => onMediaClick?.(item, media)}
                     className={`group relative aspect-square rounded-xl overflow-hidden cursor-pointer bg-gray-200 transition-all ${
                       isSelected ? 'ring-4 ring-brand ring-offset-2' : ''
                     }`}
                   >
-                    <img src={item.data || item.url} alt={item.originalName} className={`w-full h-full object-cover transition-transform duration-300 ${isSelected ? 'scale-105' : 'group-hover:scale-105'}`} />
+                    <img
+                      src={item.data}
+                      alt={item.originalName}
+                      className={`w-full h-full object-cover transition-transform duration-300 ${isSelected ? 'scale-105' : 'group-hover:scale-105'}`}
+                    />
                     {isSelected && <div className="absolute inset-0 bg-black/20" />}
 
                     <button
@@ -142,14 +134,6 @@ const FavoritesView = ({ onMediaClick, refreshKey }) => {
           </div>
         );
       })}
-
-      <SelectionActionBar
-        selectedCount={selectedIds.length}
-        onClear={() => setSelectedIds([])}
-        onFavorite={handleUnfavorite}
-        onAddToAlbum={() => {}}
-        onMoveToTrash={handleTrash}
-      />
     </div>
   );
 };

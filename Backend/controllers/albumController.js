@@ -56,7 +56,7 @@ const getAlbumById = async (req, res) => {
     const mediaItems = await Media.find({
       _id: { $in: album.mediaItems },
       inTrash: false,
-    }).select('-data');
+    });
 
     res.json({
       _id:         album._id,
