@@ -253,6 +253,7 @@ const MediaViewer = ({ isOpen, onClose, media, onNext, onPrev, onMediaUpdated })
               >
                 <Download size={16} className="text-gray-400" /> Download
               </button>
+              <div className="h-4" />
               <button
                 onClick={handleTrash}
                 className="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl border border-red-100 text-sm font-medium text-red-600"
