@@ -4,7 +4,7 @@ const SelectionActionBar = ({ selectedCount, onClear, onFavorite, onAddToAlbum, 
   if (selectedCount === 0) return null;
 
   return (
-    <div className="fixed bottom-6 left-0 right-0 z-50 flex justify-center pointer-events-none animate-slide-up">
+    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] pointer-events-none animate-slide-up">
       <div className="pointer-events-auto bg-white rounded-full shadow-[0_8px_32px_rgba(0,0,0,0.15)] border border-gray-100 flex items-center px-2 py-2 gap-1">
 
         {/* Clear */}
