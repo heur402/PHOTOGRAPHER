@@ -28,7 +28,7 @@ router.delete('/trash/clear',   protect, clearTrash);
 
 router.post('/upload',          protect, upload.array('files', 20), uploadMedia);
 router.get('/',                 protect, getMedia);
-router.get('/:id/stream',       protect, streamMedia);
+router.get('/:id/stream',       streamMedia); // auth handled inside via ?token= query param
 router.get('/:id',              protect, getMediaById);
 router.put('/:id/favorite',     protect, toggleFavorite);
 router.put('/:id/trash',        protect, moveToTrash);
