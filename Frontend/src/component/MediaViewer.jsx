@@ -1,4 +1,5 @@
-import { X, Star, Download, Trash2, ChevronLeft, ChevronRight, Image as ImageIcon, Calendar, HardDrive, RotateCcw } from 'lucide-react';
+import { useState } from 'react';
+import { X, Star, Download, Trash2, ChevronLeft, ChevronRight, Image as ImageIcon, Calendar, HardDrive, Info } from 'lucide-react';
 import { toggleFavorite, moveToTrash, getVideoStreamUrl } from '../services/mediaService';
 
 const formatSize = (bytes) => {
@@ -16,6 +17,8 @@ const formatDate = (iso) => {
 };
 
 const MediaViewer = ({ isOpen, onClose, media, onNext, onPrev, onMediaUpdated }) => {
+  const [showDetails, setShowDetails] = useState(false);
+
   if (!isOpen || !media) return null;
 
   const handleFavorite = async () => {
@@ -30,19 +33,63 @@ const MediaViewer = ({ isOpen, onClose, media, onNext, onPrev, onMediaUpdated })
   };
 
   const handleDownload = () => {
-    if (media.type === 'video') {
-      // For videos, open stream URL in new tab to trigger browser download
-      const a = document.createElement('a');
-      a.href = getVideoStreamUrl(media._id);
-      a.download = media.originalName || 'video';
-      a.click();
-    } else {
-      const a = document.createElement('a');
-      a.href = media.data;
-      a.download = media.originalName || 'download';
-      a.click();
-    }
+    const a = document.createElement('a');
+    a.href = media.type === 'video' ? getVideoStreamUrl(media._id) : media.data;
+    a.download = media.originalName || 'download';
+    a.click();
   };
+
+  // Shared details content used in both sidebar and bottom sheet
+  const DetailsContent = () => (
+    <div className="p-5 space-y-5 overflow-y-auto flex-1">
+      <div>
+        <p className="text-xs text-gray-400 mb-1">File name</p>
+        <p className="text-sm text-gray-900 break-all">{media.originalName}</p>
+      </div>
+      <div className="flex gap-3">
+        <ImageIcon size={17} className="text-orange-400 mt-0.5 shrink-0" />
+        <div>
+          <p className="text-xs text-gray-400 mb-0.5">Type</p>
+          <p className="text-sm text-gray-900 capitalize">{media.mimetype}</p>
+        </div>
+      </div>
+      <div className="flex gap-3">
+        <Calendar size={17} className="text-brand mt-0.5 shrink-0" />
+        <div>
+          <p className="text-xs text-gray-400 mb-0.5">Uploaded</p>
+          <p className="text-sm text-gray-900">{formatDate(media.createdAt)}</p>
+        </div>
+      </div>
+      <div className="flex gap-3">
+        <HardDrive size={17} className="text-yellow-500 mt-0.5 shrink-0" />
+        <div>
+          <p className="text-xs text-gray-400 mb-0.5">File size</p>
+          <p className="text-sm text-gray-900">{formatSize(media.size)}</p>
+        </div>
+      </div>
+      <div className="pt-4 border-t border-gray-100 space-y-2">
+        <button
+          onClick={handleFavorite}
+          className="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+        >
+          <Star size={16} className={media.isFavorite ? 'text-yellow-400 fill-yellow-400' : 'text-gray-400'} />
+          {media.isFavorite ? 'Remove from Favorites' : 'Add to Favorites'}
+        </button>
+        <button
+          onClick={handleDownload}
+          className="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+        >
+          <Download size={16} className="text-gray-400" /> Download
+        </button>
+        <button
+          onClick={handleTrash}
+          className="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl border border-red-100 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
+        >
+          <Trash2 size={16} /> Move to Trash
+        </button>
+      </div>
+    </div>
+  );
 
   return (
     <div className="fixed inset-0 bg-black/90 z-[100] flex font-sans animate-fade-in">
@@ -51,24 +98,27 @@ const MediaViewer = ({ isOpen, onClose, media, onNext, onPrev, onMediaUpdated })
       <div className="flex-1 flex flex-col relative">
 
         {/* Top toolbar */}
-        <div className="absolute top-0 left-0 right-0 p-5 flex justify-between items-center z-10 bg-gradient-to-b from-black/60 to-transparent">
-          <div>
-            <h2 className="text-sm font-medium text-white truncate max-w-xs">{media.originalName}</h2>
+        <div className="absolute top-0 left-0 right-0 p-4 flex justify-between items-center z-10 bg-gradient-to-b from-black/60 to-transparent">
+          <div className="min-w-0 flex-1 mr-2">
+            <h2 className="text-sm font-medium text-white truncate">{media.originalName}</h2>
             <span className="text-xs text-gray-400 capitalize">{media.type}</span>
           </div>
-          <div className="flex items-center gap-1">
-            <button
-              onClick={handleFavorite}
-              className="p-2 hover:bg-white/10 rounded-full transition-colors"
-              title={media.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-            >
+          <div className="flex items-center gap-1 shrink-0">
+            <button onClick={handleFavorite} className="p-2 hover:bg-white/10 rounded-full transition-colors">
               <Star size={20} className={media.isFavorite ? 'text-yellow-400 fill-yellow-400' : 'text-white'} />
             </button>
-            <button onClick={handleDownload} className="p-2 hover:bg-white/10 rounded-full transition-colors text-white" title="Download">
+            <button onClick={handleDownload} className="p-2 hover:bg-white/10 rounded-full transition-colors text-white">
               <Download size={20} />
             </button>
-            <button onClick={handleTrash} className="p-2 hover:bg-white/10 rounded-full transition-colors text-white" title="Move to trash">
+            <button onClick={handleTrash} className="p-2 hover:bg-white/10 rounded-full transition-colors text-white">
               <Trash2 size={20} />
+            </button>
+            {/* Info button — mobile only */}
+            <button
+              onClick={() => setShowDetails(true)}
+              className="md:hidden p-2 hover:bg-white/10 rounded-full transition-colors text-white"
+            >
+              <Info size={20} />
             </button>
             <div className="w-px h-5 bg-white/20 mx-1" />
             <button onClick={onClose} className="p-2 hover:bg-white/10 rounded-full transition-colors text-white">
@@ -116,15 +166,13 @@ const MediaViewer = ({ isOpen, onClose, media, onNext, onPrev, onMediaUpdated })
         )}
       </div>
 
-      {/* Right — Details sidebar */}
+      {/* Right — Details sidebar (desktop) */}
       <div className="hidden md:flex w-72 bg-white h-full flex-col border-l border-gray-200">
         <div className="p-5 flex justify-between items-center border-b border-gray-100">
           <h3 className="font-semibold text-gray-900">Details</h3>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-700"><X size={18} /></button>
         </div>
-
-        {/* Thumbnail preview */}
-        <div className="w-full h-40 bg-gray-100 overflow-hidden">
+        <div className="w-full h-40 bg-gray-100 overflow-hidden shrink-0">
           {media.type === 'video' ? (
             <div className="w-full h-full flex items-center justify-center bg-gray-900">
               <span className="text-white text-xs font-medium px-3 py-1 bg-white/20 rounded-full">Video</span>
@@ -133,60 +181,36 @@ const MediaViewer = ({ isOpen, onClose, media, onNext, onPrev, onMediaUpdated })
             <img src={media.data} alt={media.originalName} className="w-full h-full object-cover" />
           )}
         </div>
+        <DetailsContent />
+      </div>
 
-        <div className="p-5 space-y-5 overflow-y-auto flex-1">
-          <div>
-            <p className="text-xs text-gray-400 mb-1">File name</p>
-            <p className="text-sm text-gray-900 break-all">{media.originalName}</p>
-          </div>
-
-          <div className="flex gap-3">
-            <ImageIcon size={17} className="text-orange-400 mt-0.5 shrink-0" />
-            <div>
-              <p className="text-xs text-gray-400 mb-0.5">Type</p>
-              <p className="text-sm text-gray-900 capitalize">{media.mimetype}</p>
+      {/* Bottom sheet — mobile details */}
+      {showDetails && (
+        <div className="md:hidden fixed inset-0 z-[110] flex flex-col justify-end">
+          {/* Backdrop */}
+          <div className="absolute inset-0 bg-black/50" onClick={() => setShowDetails(false)} />
+          <div className="relative bg-white rounded-t-2xl max-h-[80vh] flex flex-col animate-slide-up">
+            <div className="p-4 flex justify-between items-center border-b border-gray-100 shrink-0">
+              <h3 className="font-semibold text-gray-900">Details</h3>
+              <button onClick={() => setShowDetails(false)} className="text-gray-400 hover:text-gray-700">
+                <X size={18} />
+              </button>
             </div>
-          </div>
-
-          <div className="flex gap-3">
-            <Calendar size={17} className="text-brand mt-0.5 shrink-0" />
-            <div>
-              <p className="text-xs text-gray-400 mb-0.5">Uploaded</p>
-              <p className="text-sm text-gray-900">{formatDate(media.createdAt)}</p>
+            {/* Thumbnail */}
+            <div className="w-full h-36 bg-gray-100 overflow-hidden shrink-0">
+              {media.type === 'video' ? (
+                <div className="w-full h-full flex items-center justify-center bg-gray-900">
+                  <span className="text-white text-xs font-medium px-3 py-1 bg-white/20 rounded-full">Video</span>
+                </div>
+              ) : (
+                <img src={media.data} alt={media.originalName} className="w-full h-full object-cover" />
+              )}
             </div>
-          </div>
-
-          <div className="flex gap-3">
-            <HardDrive size={17} className="text-yellow-500 mt-0.5 shrink-0" />
-            <div>
-              <p className="text-xs text-gray-400 mb-0.5">File size</p>
-              <p className="text-sm text-gray-900">{formatSize(media.size)}</p>
-            </div>
-          </div>
-
-          <div className="pt-4 border-t border-gray-100 space-y-2">
-            <button
-              onClick={handleFavorite}
-              className="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
-            >
-              <Star size={16} className={media.isFavorite ? 'text-yellow-400 fill-yellow-400' : 'text-gray-400'} />
-              {media.isFavorite ? 'Remove from Favorites' : 'Add to Favorites'}
-            </button>
-            <button
-              onClick={handleDownload}
-              className="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
-            >
-              <Download size={16} className="text-gray-400" /> Download
-            </button>
-            <button
-              onClick={handleTrash}
-              className="w-full flex items-center gap-2 px-4 py-2.5 rounded-xl border border-red-100 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
-            >
-              <Trash2 size={16} /> Move to Trash
-            </button>
+            <DetailsContent />
           </div>
         </div>
-      </div>
+      )}
+
     </div>
   );
 };
