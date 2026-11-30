@@ -1,5 +1,5 @@
 import { X, Star, Download, Trash2, ChevronLeft, ChevronRight, Image as ImageIcon, Calendar, HardDrive, RotateCcw } from 'lucide-react';
-import { toggleFavorite, moveToTrash } from '../services/mediaService';
+import { toggleFavorite, moveToTrash, getVideoStreamUrl } from '../services/mediaService';
 
 const formatSize = (bytes) => {
   if (!bytes) return '—';
@@ -30,10 +30,18 @@ const MediaViewer = ({ isOpen, onClose, media, onNext, onPrev, onMediaUpdated })
   };
 
   const handleDownload = () => {
-    const a = document.createElement('a');
-    a.href = media.data;
-    a.download = media.originalName || 'download';
-    a.click();
+    if (media.type === 'video') {
+      // For videos, open stream URL in new tab to trigger browser download
+      const a = document.createElement('a');
+      a.href = getVideoStreamUrl(media._id);
+      a.download = media.originalName || 'video';
+      a.click();
+    } else {
+      const a = document.createElement('a');
+      a.href = media.data;
+      a.download = media.originalName || 'download';
+      a.click();
+    }
   };
 
   return (
@@ -73,9 +81,12 @@ const MediaViewer = ({ isOpen, onClose, media, onNext, onPrev, onMediaUpdated })
         <div className="flex-1 flex items-center justify-center p-8 pt-20 pb-8">
           {media.type === 'video' ? (
             <video
-              src={media.data}
+              key={media._id}
+              src={getVideoStreamUrl(media._id)}
               controls
+              autoPlay
               className="max-h-full max-w-full rounded-lg shadow-2xl"
+              style={{ maxHeight: 'calc(100vh - 160px)' }}
             />
           ) : (
             <img
@@ -114,7 +125,13 @@ const MediaViewer = ({ isOpen, onClose, media, onNext, onPrev, onMediaUpdated })
 
         {/* Thumbnail preview */}
         <div className="w-full h-40 bg-gray-100 overflow-hidden">
-          <img src={media.data} alt={media.originalName} className="w-full h-full object-cover" />
+          {media.type === 'video' ? (
+            <div className="w-full h-full flex items-center justify-center bg-gray-900">
+              <span className="text-white text-xs font-medium px-3 py-1 bg-white/20 rounded-full">Video</span>
+            </div>
+          ) : (
+            <img src={media.data} alt={media.originalName} className="w-full h-full object-cover" />
+          )}
         </div>
 
         <div className="p-5 space-y-5 overflow-y-auto flex-1">

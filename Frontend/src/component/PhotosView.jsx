@@ -136,6 +136,11 @@ const PhotosView = ({ onMediaClick, refreshKey, selectedIds, setSelectedIds }) =
                       alt={item.originalName}
                       className={`w-full h-full object-cover transition-transform duration-300 ${isSelected ? 'scale-105' : 'group-hover:scale-105'}`}
                     />
+                    {item.type === 'video' && !item.data && (
+                      <div className="absolute inset-0 bg-gray-900 flex items-center justify-center">
+                        <Play size={32} className="text-white opacity-80" />
+                      </div>
+                    )}
                     {isSelected && <div className="absolute inset-0 bg-black/20" />}
 
                     <button

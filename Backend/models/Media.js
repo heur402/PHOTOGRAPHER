@@ -6,7 +6,8 @@ const mediaSchema = new mongoose.Schema(
     mimetype:     { type: String, required: true },
     size:         { type: Number, required: true },
     type:         { type: String, enum: ['image', 'video'], required: true },
-    data:         { type: String, required: true }, // Base64 encoded file
+    data:         { type: String, default: '' },      // base64 for images only
+    gridfsId:     { type: mongoose.Schema.Types.ObjectId, default: null }, // GridFS id for videos
     uploadedBy:   { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     isFavorite:   { type: Boolean, default: false },
     inTrash:      { type: Boolean, default: false },

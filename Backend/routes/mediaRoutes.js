@@ -3,15 +3,15 @@ const router = express.Router();
 const multer = require('multer');
 const { protect } = require('../middleware/authMiddleware');
 const {
-  uploadMedia, getMedia, getMediaById,
+  uploadMedia, getMedia, getMediaById, streamMedia,
   toggleFavorite, moveToTrash, restoreMedia,
   getTrash, getFavorites, deleteMedia, clearTrash,
 } = require('../controllers/mediaController');
 
-// Memory storage — file lives in req.file.buffer, never touches disk
+// Memory storage — no disk, 50MB limit to support larger videos
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 20 * 1024 * 1024 }, // 20MB per file
+  limits: { fileSize: 50 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     if (file.mimetype.startsWith('image/') || file.mimetype.startsWith('video/')) {
       cb(null, true);
@@ -28,6 +28,7 @@ router.delete('/trash/clear',   protect, clearTrash);
 
 router.post('/upload',          protect, upload.array('files', 20), uploadMedia);
 router.get('/',                 protect, getMedia);
+router.get('/:id/stream',       protect, streamMedia);
 router.get('/:id',              protect, getMediaById);
 router.put('/:id/favorite',     protect, toggleFavorite);
 router.put('/:id/trash',        protect, moveToTrash);

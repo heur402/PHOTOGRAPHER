@@ -56,6 +56,12 @@ export const fetchFavorites = () => fetch(`${BASE}/favorites`, { headers: authHe
 export const fetchTrash     = () => fetch(`${BASE}/trash`,     { headers: authHeaders() }).then(handle);
 export const fetchMediaById = (id) => fetch(`${BASE}/${id}`,   { headers: authHeaders() }).then(handle);
 
+// Returns a URL that streams the video with auth — used as <video src=>
+export const getVideoStreamUrl = (id) => {
+  const user = JSON.parse(localStorage.getItem('photographer_user') || '{}');
+  return `${BASE}/${id}/stream?token=${encodeURIComponent(user?.token || '')}`;
+};
+
 export const toggleFavorite = (id) =>
   fetch(`${BASE}/${id}/favorite`, { method: 'PUT', headers: authHeaders() }).then(handle);
 
