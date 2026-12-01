@@ -97,9 +97,12 @@ const TopBar = ({ onUploadClick, onMenuClick }) => {
         <div className="relative">
           <div
             onClick={() => setIsProfileOpen(!isProfileOpen)}
-            className="w-9 h-9 bg-[#FDE68A] text-[#92400E] rounded-full flex items-center justify-center font-bold text-[13px] cursor-pointer hover:ring-2 hover:ring-gray-200 transition-all select-none"
+            className="w-9 h-9 bg-[#FDE68A] text-[#92400E] rounded-full flex items-center justify-center font-bold text-[13px] cursor-pointer hover:ring-2 hover:ring-gray-200 transition-all select-none overflow-hidden"
           >
-            {initials}
+            {user?.avatar
+              ? <img src={user.avatar} alt="avatar" className="w-full h-full object-cover" />
+              : initials
+            }
           </div>
 
           {isProfileOpen && (

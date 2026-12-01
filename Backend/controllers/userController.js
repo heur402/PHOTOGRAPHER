@@ -1,4 +1,5 @@
 const User = require('../models/User');
+const Media = require('../models/Media');
 
 // GET /api/user/profile
 const getProfile = async (req, res) => {
@@ -62,4 +63,36 @@ const changePassword = async (req, res) => {
   }
 };
 
-module.exports = { getProfile, updateProfile, changePassword };
+// PUT /api/user/avatar
+const updateAvatar = async (req, res) => {
+  try {
+    const { avatar } = req.body;
+    if (!avatar) return res.status(400).json({ message: 'No avatar provided' });
+    const user = await User.findByIdAndUpdate(
+      req.user._id,
+      { avatar },
+      { new: true }
+    ).select('-password');
+    res.json({ avatar: user.avatar });
+  } catch (err) {
+    console.error('updateAvatar error:', err.message);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
+// GET /api/user/storage
+const getStorageStats = async (req, res) => {
+  try {
+    const media = await Media.find({ uploadedBy: req.user._id, inTrash: false }).select('size type');
+    const totalBytes  = media.reduce((sum, m) => sum + (m.size || 0), 0);
+    const photoBytes  = media.filter(m => m.type === 'image').reduce((sum, m) => sum + (m.size || 0), 0);
+    const videoBytes  = media.filter(m => m.type === 'video').reduce((sum, m) => sum + (m.size || 0), 0);
+    const limitBytes  = 15 * 1024 * 1024 * 1024; // 15 GB
+    res.json({ totalBytes, photoBytes, videoBytes, limitBytes, count: media.length });
+  } catch (err) {
+    console.error('getStorageStats error:', err.message);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
+module.exports = { getProfile, updateProfile, changePassword, updateAvatar, getStorageStats };

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { User, Bell, Shield, Palette, HardDrive, Check, Loader2, Eye, EyeOff } from 'lucide-react';
-import { fetchProfile, updateProfile, changePassword } from '../services/userService';
-import { getUser, logout } from '../services/authService';
+import { User, Bell, Shield, Palette, HardDrive, Check, Loader2, Eye, EyeOff, Camera } from 'lucide-react';
+import { fetchProfile, updateProfile, changePassword, uploadAvatar, fetchStorageStats } from '../services/userService';
+import { logout } from '../services/authService';
 import { useNavigate } from 'react-router-dom';
 
 // ── small reusable feedback banner ──────────────────────────────────────────
@@ -49,10 +49,15 @@ const SettingsView = () => {
   const [activeTab, setActiveTab] = useState('profile');
 
   // ── profile state ──────────────────────────────────────────────────────────
-  const [profile, setProfile] = useState({ name: '', email: '' });
+  const [profile, setProfile] = useState({ name: '', email: '', avatar: '' });
   const [profileLoading, setProfileLoading] = useState(true);
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileFeedback, setProfileFeedback] = useState({ msg: '', isError: false });
+  const [avatarUploading, setAvatarUploading] = useState(false);
+
+  // ── storage state ──────────────────────────────────────────────────────────
+  const [storage, setStorage] = useState(null);
+  const [storageLoading, setStorageLoading] = useState(false);
 
   // ── password state ─────────────────────────────────────────────────────────
   const [pwForm, setPwForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
@@ -77,10 +82,19 @@ const SettingsView = () => {
   // ── load profile on mount ──────────────────────────────────────────────────
   useEffect(() => {
     fetchProfile()
-      .then(data => setProfile({ name: data.name, email: data.email }))
+      .then(data => setProfile({ name: data.name, email: data.email, avatar: data.avatar || '' }))
       .catch(err => setProfileFeedback({ msg: err.message, isError: true }))
       .finally(() => setProfileLoading(false));
   }, []);
+
+  useEffect(() => {
+    if (activeTab !== 'storage') return;
+    setStorageLoading(true);
+    fetchStorageStats()
+      .then(setStorage)
+      .catch(console.error)
+      .finally(() => setStorageLoading(false));
+  }, [activeTab]);
 
   // ── derive initials from live profile ─────────────────────────────────────
   const initials = profile.name
@@ -94,7 +108,6 @@ const SettingsView = () => {
     setProfileFeedback({ msg: '', isError: false });
     try {
       const updated = await updateProfile({ name: profile.name, email: profile.email });
-      // Sync localStorage so TopBar initials update immediately
       const stored = JSON.parse(localStorage.getItem('photographer_user') || '{}');
       localStorage.setItem('photographer_user', JSON.stringify({ ...stored, name: updated.name, email: updated.email }));
       setProfileFeedback({ msg: 'Profile updated successfully!', isError: false });
@@ -103,6 +116,27 @@ const SettingsView = () => {
     } finally {
       setProfileSaving(false);
     }
+  };
+
+  const handleAvatarChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const base64 = reader.result;
+      setAvatarUploading(true);
+      try {
+        await uploadAvatar(base64);
+        setProfile(p => ({ ...p, avatar: base64 }));
+        const stored = JSON.parse(localStorage.getItem('photographer_user') || '{}');
+        localStorage.setItem('photographer_user', JSON.stringify({ ...stored, avatar: base64 }));
+      } catch (err) {
+        setProfileFeedback({ msg: err.message, isError: true });
+      } finally {
+        setAvatarUploading(false);
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   // ── change password ────────────────────────────────────────────────────────
@@ -175,14 +209,25 @@ const SettingsView = () => {
 
               {/* Avatar */}
               <div className="flex items-center gap-6">
-                <div className="w-20 h-20 bg-[#FDE68A] text-[#92400E] rounded-full flex items-center justify-center font-bold text-2xl shrink-0">
-                  {profileLoading ? '…' : initials}
+                <div className="relative shrink-0">
+                  <div className="w-20 h-20 bg-[#FDE68A] text-[#92400E] rounded-full flex items-center justify-center font-bold text-2xl overflow-hidden">
+                    {profile.avatar
+                      ? <img src={profile.avatar} alt="avatar" className="w-full h-full object-cover" />
+                      : (profileLoading ? '…' : initials)
+                    }
+                  </div>
+                  <label className="absolute -bottom-1 -right-1 w-7 h-7 bg-black rounded-full flex items-center justify-center cursor-pointer hover:bg-gray-800 transition-colors">
+                    {avatarUploading
+                      ? <Loader2 size={13} className="text-white animate-spin" />
+                      : <Camera size={13} className="text-white" />
+                    }
+                    <input type="file" accept="image/*" className="hidden" onChange={handleAvatarChange} />
+                  </label>
                 </div>
                 <div>
-                  <button className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-200 transition-colors mb-1">
-                    Change Avatar
-                  </button>
-                  <p className="text-xs text-gray-500">JPG, GIF or PNG. Max size of 800K</p>
+                  <p className="text-sm font-medium text-gray-900">{profile.name || '—'}</p>
+                  <p className="text-xs text-gray-500">{profile.email || '—'}</p>
+                  <p className="text-xs text-gray-400 mt-1">Click the camera icon to change your photo</p>
                 </div>
               </div>
 
@@ -359,29 +404,47 @@ const SettingsView = () => {
                 <h2 className="text-lg font-semibold text-gray-900 mb-1">Storage Usage</h2>
                 <p className="text-sm text-gray-500">View how your storage is being used.</p>
               </div>
-              <div className="bg-gray-50 rounded-xl p-6 border border-gray-100">
-                <div className="flex justify-between items-end mb-4">
-                  <div>
-                    <p className="text-sm text-gray-500 font-medium mb-1">Total Used</p>
-                    <p className="text-3xl font-bold text-gray-900">34.2 MB <span className="text-lg text-gray-400 font-normal">/ 15 GB</span></p>
-                  </div>
-                  <button className="text-sm font-medium text-brand hover:underline">Upgrade Plan</button>
+              {storageLoading || !storage ? (
+                <div className="flex items-center justify-center h-32">
+                  <div className="w-7 h-7 border-4 border-brand border-t-transparent rounded-full animate-spin" />
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-3 mb-2">
-                  <div className="bg-orange-500 h-3 rounded-full" style={{ width: '0.2%' }} />
-                </div>
-                <p className="text-xs text-gray-500 text-right">0.2% of 15 GB used</p>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="p-4 rounded-xl border border-gray-100 bg-white">
-                  <p className="text-sm text-gray-500 mb-1">Photos</p>
-                  <p className="text-xl font-semibold text-gray-900">28.4 MB</p>
-                </div>
-                <div className="p-4 rounded-xl border border-gray-100 bg-white">
-                  <p className="text-sm text-gray-500 mb-1">Videos</p>
-                  <p className="text-xl font-semibold text-gray-900">5.8 MB</p>
-                </div>
-              </div>
+              ) : (() => {
+                const fmt = (b) => b < 1024 * 1024 ? `${(b / 1024).toFixed(1)} KB` : b < 1024 ** 3 ? `${(b / 1024 ** 2).toFixed(1)} MB` : `${(b / 1024 ** 3).toFixed(2)} GB`;
+                const pct = Math.min((storage.totalBytes / storage.limitBytes) * 100, 100).toFixed(1);
+                return (
+                  <>
+                    <div className="bg-gray-50 rounded-xl p-6 border border-gray-100">
+                      <div className="flex justify-between items-end mb-4">
+                        <div>
+                          <p className="text-sm text-gray-500 font-medium mb-1">Total Used</p>
+                          <p className="text-3xl font-bold text-gray-900">
+                            {fmt(storage.totalBytes)}
+                            <span className="text-lg text-gray-400 font-normal"> / {fmt(storage.limitBytes)}</span>
+                          </p>
+                        </div>
+                        <span className="text-sm text-gray-500">{storage.count} files</span>
+                      </div>
+                      <div className="w-full bg-gray-200 rounded-full h-3 mb-2">
+                        <div
+                          className="bg-brand h-3 rounded-full transition-all"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                      <p className="text-xs text-gray-500 text-right">{pct}% of {fmt(storage.limitBytes)} used</p>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="p-4 rounded-xl border border-gray-100 bg-white">
+                        <p className="text-sm text-gray-500 mb-1">Photos</p>
+                        <p className="text-xl font-semibold text-gray-900">{fmt(storage.photoBytes)}</p>
+                      </div>
+                      <div className="p-4 rounded-xl border border-gray-100 bg-white">
+                        <p className="text-sm text-gray-500 mb-1">Videos</p>
+                        <p className="text-xl font-semibold text-gray-900">{fmt(storage.videoBytes)}</p>
+                      </div>
+                    </div>
+                  </>
+                );
+              })()}
             </div>
           )}
 

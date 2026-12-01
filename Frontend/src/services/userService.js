@@ -43,3 +43,17 @@ export const changePassword = async ({ currentPassword, newPassword }) => {
   });
   return handleResponse(res);
 };
+
+export const uploadAvatar = async (base64) => {
+  const res = await fetch(`${API_URL}/avatar`, {
+    method: 'PUT',
+    headers: authHeaders(),
+    body: JSON.stringify({ avatar: base64 }),
+  });
+  return handleResponse(res);
+};
+
+export const fetchStorageStats = async () => {
+  const res = await fetch(`${API_URL}/storage`, { headers: authHeaders() });
+  return handleResponse(res);
+};
