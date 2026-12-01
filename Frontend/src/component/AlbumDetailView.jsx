@@ -158,6 +158,13 @@ const AlbumDetailView = ({ album, onBack, onMediaClick }) => {
                   <Play size={10} className="fill-white" /> Video
                 </div>
               )}
+              {item.type === 'video' && item.thumbnail && (
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="w-10 h-10 bg-black/50 rounded-full flex items-center justify-center">
+                    <Play size={18} className="text-white fill-white ml-0.5" />
+                  </div>
+                </div>
+              )}
             </div>
           );
         })}
