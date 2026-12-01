@@ -56,7 +56,11 @@ const SettingsView = () => {
     const resolved = t === 'system'
       ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
       : t;
-    document.documentElement.setAttribute('data-theme', resolved);
+    if (resolved === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
     setTheme(t);
     localStorage.setItem('app_theme', t);
   };

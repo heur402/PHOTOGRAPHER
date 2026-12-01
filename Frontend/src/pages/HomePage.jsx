@@ -138,7 +138,7 @@ const HomePage = () => {
   };
 
   return (
-    <div className="h-screen w-full overflow-hidden bg-[#FAFAFA] font-sans text-gray-900">
+    <div className="h-screen w-full overflow-hidden bg-[#FAFAFA] dark:bg-gray-950 font-sans text-gray-900 dark:text-gray-100">
 
       <TopBar
         onUploadClick={() => setIsUploadModalOpen(true)}

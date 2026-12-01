@@ -18,17 +18,17 @@ const TopBar = ({ onUploadClick, onMenuClick }) => {
   };
 
   return (
-    <header className="h-[72px] bg-white border-b border-gray-200 flex items-center justify-between px-4 md:px-6 fixed top-0 left-0 right-0 z-30">
+    <header className="h-[72px] bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between px-4 md:px-6 fixed top-0 left-0 right-0 z-30">
       
       {/* MOBILE SEARCH OVERLAY */}
       {isMobileSearchOpen && (
-        <div className="absolute inset-0 bg-white z-50 flex items-center px-4 md:hidden">
+        <div className="absolute inset-0 bg-white dark:bg-gray-900 z-50 flex items-center px-4 md:hidden">
           <Search size={18} className="text-gray-500 ml-1 shrink-0" />
           <input
             type="text"
             placeholder="Search..."
             autoFocus
-            className="w-full bg-transparent border-none outline-none px-3 text-[14px] text-gray-700 placeholder-gray-500"
+            className="w-full bg-transparent border-none outline-none px-3 text-[14px] text-gray-700 dark:text-gray-200 placeholder-gray-500"
           />
           <button
             onClick={() => setIsMobileSearchOpen(false)}
@@ -58,17 +58,17 @@ const TopBar = ({ onUploadClick, onMenuClick }) => {
             <path d="M2 17L12 22L22 17" stroke="#FF0000" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             <path d="M2 12L12 17L22 12" stroke="#8B5CF6" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          <span className="font-bold text-[17px] tracking-wide text-gray-900 hidden sm:block">MY PHOTOS</span>
+          <span className="font-bold text-[17px] tracking-wide text-gray-900 dark:text-white hidden sm:block">MY PHOTOS</span>
         </div>
       </div>
 
       {/* Center: Search Bar (Desktop/Tablet) */}
-      <div className="hidden md:flex flex-1 max-w-[700px] items-center bg-[#F3F4F6] rounded-full px-4 py-2.5 mx-8">
+      <div className="hidden md:flex flex-1 max-w-[700px] items-center bg-[#F3F4F6] dark:bg-gray-800 rounded-full px-4 py-2.5 mx-8">
         <Search size={18} className="text-gray-500 ml-1" />
         <input 
           type="text" 
           placeholder="Search photos, videos, or albums..." 
-          className="w-full bg-transparent border-none outline-none px-3 text-[14px] text-gray-700 placeholder-gray-500"
+          className="w-full bg-transparent border-none outline-none px-3 text-[14px] text-gray-700 dark:text-gray-200 placeholder-gray-500"
         />
         <div className="flex items-center gap-1.5 text-[13px] text-gray-500 cursor-pointer hover:text-gray-800 transition-colors border-l border-gray-300 pl-3 whitespace-nowrap">
           AI-Powered Search <Sparkles size={14} />
@@ -108,9 +108,9 @@ const TopBar = ({ onUploadClick, onMenuClick }) => {
           {isProfileOpen && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setIsProfileOpen(false)}></div>
-              <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-gray-100 py-1 z-50 animate-fade-in">
+              <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-900 rounded-xl shadow-lg border border-gray-100 dark:border-gray-700 py-1 z-50 animate-fade-in">
                 <div className="px-4 py-2">
-                  <p className="text-sm font-semibold text-gray-900 truncate">{user?.name}</p>
+                  <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">{user?.name}</p>
                   <p className="text-xs text-gray-400 truncate">{user?.email}</p>
                 </div>
                 <div className="h-px bg-gray-100 my-1"></div>
