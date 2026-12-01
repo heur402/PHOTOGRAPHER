@@ -28,3 +28,7 @@ export const fetchSharedMedia = (token) =>
 
 export const getSharedVideoStreamUrl = (token) =>
   `${BASE}/media/${token}/stream`;
+
+// For videos inside a shared album — auth via album token + media _id
+export const getAlbumVideoStreamUrl = (albumToken, mediaId) =>
+  `${BASE}/album/${albumToken}/stream/${mediaId}`;

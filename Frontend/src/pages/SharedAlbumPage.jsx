@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { fetchSharedAlbum, getSharedVideoStreamUrl } from '../services/shareService';
+import { fetchSharedAlbum, getAlbumVideoStreamUrl } from '../services/shareService';
 import { Download, Image, Video, X, ChevronLeft, ChevronRight } from 'lucide-react';
 
 const fmt = (b) =>
@@ -8,16 +8,16 @@ const fmt = (b) =>
   : b < 1024 ** 3  ? `${(b / 1024 ** 2).toFixed(1)} MB`
   : `${(b / 1024 ** 3).toFixed(2)} GB`;
 
-const downloadItem = (item) => {
+const downloadItem = (item, albumToken) => {
   const a = document.createElement('a');
-  a.href     = item.type === 'video' ? getSharedVideoStreamUrl(item._shareToken) : item.data;
+  a.href     = item.type === 'video' ? getAlbumVideoStreamUrl(albumToken, item._id) : item.data;
   a.download = item.originalName;
   a.click();
 };
 
-const downloadAll = (items, albumName) => {
+const downloadAll = (items, albumToken) => {
   items.forEach((item, i) => {
-    setTimeout(() => downloadItem(item), i * 300);
+    setTimeout(() => downloadItem(item, albumToken), i * 300);
   });
 };
 
@@ -30,11 +30,7 @@ export default function SharedAlbumPage() {
 
   useEffect(() => {
     fetchSharedAlbum(token)
-      .then(data => {
-        // attach token to each item so downloadItem can build stream URL
-        const items = data.mediaItems.map(m => ({ ...m, _shareToken: token }));
-        setAlbum({ ...data, mediaItems: items });
-      })
+      .then(setAlbum)
       .catch(err => setError(err.message))
       .finally(() => setLoading(false));
   }, [token]);
@@ -78,7 +74,7 @@ export default function SharedAlbumPage() {
           </div>
           {items.length > 0 && (
             <button
-              onClick={() => downloadAll(items, album.name)}
+              onClick={() => downloadAll(items, token)}
               className="shrink-0 flex items-center gap-2 px-4 py-2.5 bg-gray-900 dark:bg-white text-white dark:text-gray-900 rounded-xl text-sm font-medium hover:opacity-90 transition-opacity"
             >
               <Download size={16} /> Download All
@@ -109,7 +105,7 @@ export default function SharedAlbumPage() {
                 {/* Hover overlay */}
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all flex items-end justify-end p-2 opacity-0 group-hover:opacity-100">
                   <button
-                    onClick={e => { e.stopPropagation(); downloadItem(item); }}
+                    onClick={e => { e.stopPropagation(); downloadItem(item, token); }}
                     className="w-8 h-8 bg-white/90 rounded-lg flex items-center justify-center hover:bg-white transition-colors"
                   >
                     <Download size={14} className="text-gray-800" />
@@ -129,7 +125,7 @@ export default function SharedAlbumPage() {
             <p className="text-white/70 text-sm truncate max-w-xs">{current.originalName}</p>
             <div className="flex items-center gap-2">
               <button
-                onClick={() => downloadItem(current)}
+                onClick={() => downloadItem(current, token)}
                 className="flex items-center gap-1.5 px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-lg text-sm transition-colors"
               >
                 <Download size={14} /> Download
@@ -146,7 +142,8 @@ export default function SharedAlbumPage() {
               <img src={current.data} alt={current.originalName} className="max-w-full max-h-full object-contain rounded-lg" />
             ) : (
               <video
-                src={getSharedVideoStreamUrl(token)}
+                key={current._id}
+                src={getAlbumVideoStreamUrl(token, current._id)}
                 controls
                 className="max-w-full max-h-full rounded-lg"
               />
