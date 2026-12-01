@@ -29,14 +29,14 @@ const Toggle = ({ checked, onChange }) => (
 // ── input field ──────────────────────────────────────────────────────────────
 const Field = ({ label, type = 'text', value, onChange, disabled, rightEl }) => (
   <div>
-    <label className="block text-sm font-medium text-gray-700 mb-2">{label}</label>
+    <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">{label}</label>
     <div className="relative">
       <input
         type={type}
         value={value}
         onChange={onChange}
         disabled={disabled}
-        className="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-gray-200 outline-none focus:ring-2 focus:ring-brand focus:border-transparent transition-all disabled:opacity-50"
+        className="w-full px-4 py-2.5 rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-gray-900 dark:text-gray-100 outline-none focus:ring-2 focus:ring-brand focus:border-transparent transition-all disabled:opacity-50"
       />
       {rightEl && <div className="absolute right-3 top-1/2 -translate-y-1/2">{rightEl}</div>}
     </div>
@@ -233,8 +233,8 @@ const SettingsView = () => {
           {activeTab === 'profile' && (
             <div className="space-y-6 animate-fade-in">
               <div>
-                <h2 className="text-lg font-semibold text-gray-900 mb-1">Profile Information</h2>
-                <p className="text-sm text-gray-500">Update your account details and public profile.</p>
+                <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">Profile Information</h2>
+                <p className="text-sm text-gray-500 dark:text-gray-400">Update your account details and public profile.</p>
               </div>
 
               {/* Avatar */}
@@ -255,14 +255,14 @@ const SettingsView = () => {
                   </label>
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-gray-900">{profile.name || '—'}</p>
-                  <p className="text-xs text-gray-500">{profile.email || '—'}</p>
-                  <p className="text-xs text-gray-400 mt-1">Click the camera icon to change your photo</p>
+                  <p className="text-sm font-medium text-gray-900 dark:text-white">{profile.name || '—'}</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">{profile.email || '—'}</p>
+                  <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">Click the camera icon to change your photo</p>
                 </div>
               </div>
 
               {/* Profile Form */}
-              <form onSubmit={handleProfileSave} className="space-y-4 pt-4 border-t border-gray-100">
+              <form onSubmit={handleProfileSave} className="space-y-4 pt-4 border-t border-gray-100 dark:border-gray-800">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <Field
                     label="Full Name"
@@ -292,9 +292,9 @@ const SettingsView = () => {
               </form>
 
               {/* Password Change */}
-              <div className="pt-6 border-t border-gray-100">
-                <h3 className="text-base font-semibold text-gray-900 mb-1">Change Password</h3>
-                <p className="text-sm text-gray-500 mb-4">Leave blank if you don't want to change it.</p>
+              <div className="pt-6 border-t border-gray-100 dark:border-gray-800">
+                <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-1">Change Password</h3>
+                <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">Leave blank if you don't want to change it.</p>
                 <form onSubmit={handlePasswordSave} className="space-y-4">
                   <Field
                     label="Current Password"
@@ -351,18 +351,18 @@ const SettingsView = () => {
           {activeTab === 'notifications' && (
             <div className="space-y-2 animate-fade-in">
               <div className="mb-6">
-                <h2 className="text-lg font-semibold text-gray-900 mb-1">Notifications</h2>
-                <p className="text-sm text-gray-500">Choose what you want to be notified about.</p>
+                <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">Notifications</h2>
+                <p className="text-sm text-gray-500 dark:text-gray-400">Choose what you want to be notified about.</p>
               </div>
               {[
                 { key: 'features', title: 'New Features',   desc: 'Be the first to know when we release new features.' },
                 { key: 'storage',  title: 'Storage Alerts', desc: 'Get notified when your storage is almost full.' },
                 { key: 'albums',   title: 'Shared Albums',  desc: 'Receive updates when someone adds photos to a shared album.' },
               ].map(item => (
-                <div key={item.key} className="flex items-center justify-between py-4 border-b border-gray-100 last:border-0">
+                <div key={item.key} className="flex items-center justify-between py-4 border-b border-gray-100 dark:border-gray-800 last:border-0">
                   <div>
-                    <h3 className="text-sm font-medium text-gray-900">{item.title}</h3>
-                    <p className="text-xs text-gray-500 mt-0.5">{item.desc}</p>
+                    <h3 className="text-sm font-medium text-gray-900 dark:text-white">{item.title}</h3>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{item.desc}</p>
                   </div>
                   <Toggle checked={notifs[item.key]} onChange={() => toggleNotif(item.key)} />
                 </div>
@@ -375,16 +375,16 @@ const SettingsView = () => {
           {activeTab === 'privacy' && (
             <div className="space-y-6 animate-fade-in">
               <div>
-                <h2 className="text-lg font-semibold text-gray-900 mb-1">Privacy & Security</h2>
-                <p className="text-sm text-gray-500">Manage your account security settings.</p>
+                <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">Privacy & Security</h2>
+                <p className="text-sm text-gray-500 dark:text-gray-400">Manage your account security settings.</p>
               </div>
               <div className="space-y-3 pt-2">
-                <div className="p-4 rounded-xl border border-gray-100 bg-gray-50 flex items-center justify-between">
+                <div className="p-4 rounded-xl border border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 flex items-center justify-between">
                   <div>
-                    <p className="text-sm font-medium text-gray-900">Two-Factor Authentication</p>
-                    <p className="text-xs text-gray-500 mt-0.5">Add an extra layer of security to your account.</p>
+                    <p className="text-sm font-medium text-gray-900 dark:text-white">Two-Factor Authentication</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">Add an extra layer of security to your account.</p>
                   </div>
-                  <span className="text-xs bg-gray-200 text-gray-500 px-2.5 py-1 rounded-full font-medium">Coming Soon</span>
+                  <span className="text-xs bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400 px-2.5 py-1 rounded-full font-medium">Coming Soon</span>
                 </div>
                 <div className="p-4 rounded-xl border border-red-100 bg-red-50">
                   <p className="text-sm font-semibold text-red-700 mb-1">Danger Zone</p>
@@ -404,34 +404,33 @@ const SettingsView = () => {
           {activeTab === 'appearance' && (
             <div className="space-y-8 animate-fade-in">
               <div>
-                <h2 className="text-lg font-semibold text-gray-900 mb-1">Appearance</h2>
-                <p className="text-sm text-gray-500">Customize how the app looks and feels.</p>
+                <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">Appearance</h2>
+                <p className="text-sm text-gray-500 dark:text-gray-400">Customize how the app looks and feels.</p>
               </div>
 
               {/* Theme */}
               <div>
-                <h3 className="text-sm font-semibold text-gray-700 mb-3">Theme</h3>
+                <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Theme</h3>
                 <div className="grid grid-cols-3 gap-3">
                   {[
-                    { id: 'light',  label: 'Light',  preview: 'bg-white border-gray-200',      dot: 'bg-gray-200' },
-                    { id: 'dark',   label: 'Dark',   preview: 'bg-gray-900 border-gray-700',   dot: 'bg-gray-600' },
+                    { id: 'light',  label: 'Light',  preview: 'bg-white border-gray-200',    dot: 'bg-gray-200' },
+                    { id: 'dark',   label: 'Dark',   preview: 'bg-gray-900 border-gray-700', dot: 'bg-gray-600' },
                     { id: 'system', label: 'System', preview: 'bg-gradient-to-br from-white to-gray-900 border-gray-300', dot: 'bg-gray-400' },
                   ].map(t => (
                     <button
                       key={t.id}
                       onClick={() => applyTheme(t.id)}
                       className={`relative p-3 rounded-xl border-2 transition-all ${
-                        theme === t.id ? 'border-brand' : 'border-gray-200 hover:border-gray-300'
+                        theme === t.id ? 'border-brand' : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-500'
                       }`}
                     >
-                      {/* mini preview */}
                       <div className={`w-full h-14 rounded-lg border mb-2 ${t.preview} flex flex-col gap-1 p-2 overflow-hidden`}>
                         <div className={`h-1.5 w-3/4 rounded-full ${t.dot}`} />
                         <div className={`h-1.5 w-1/2 rounded-full ${t.dot} opacity-60`} />
                         <div className={`h-1.5 w-2/3 rounded-full ${t.dot} opacity-40`} />
                       </div>
                       <p className={`text-xs font-medium text-center ${
-                        theme === t.id ? 'text-brand' : 'text-gray-600'
+                        theme === t.id ? 'text-brand' : 'text-gray-600 dark:text-gray-400'
                       }`}>{t.label}</p>
                       {theme === t.id && (
                         <div className="absolute top-2 right-2 w-4 h-4 bg-brand rounded-full flex items-center justify-center">
@@ -445,7 +444,7 @@ const SettingsView = () => {
 
               {/* Accent color */}
               <div>
-                <h3 className="text-sm font-semibold text-gray-700 mb-3">Accent Color</h3>
+                <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Accent Color</h3>
                 <div className="flex flex-wrap gap-3">
                   {[
                     { color: '#EF4444', label: 'Red' },
@@ -475,7 +474,7 @@ const SettingsView = () => {
 
               {/* Grid density */}
               <div>
-                <h3 className="text-sm font-semibold text-gray-700 mb-3">Grid Density</h3>
+                <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-3">Grid Density</h3>
                 <div className="flex gap-3">
                   {[
                     { id: 'comfortable', label: 'Comfortable', cols: 3 },
@@ -487,16 +486,16 @@ const SettingsView = () => {
                         key={d.id}
                         onClick={() => { localStorage.setItem('grid_density', d.id); window.dispatchEvent(new Event('grid-density-change')); }}
                         className={`flex-1 p-3 rounded-xl border-2 transition-all ${
-                          saved === d.id ? 'border-brand bg-red-50' : 'border-gray-200 hover:border-gray-300'
+                          saved === d.id ? 'border-brand bg-red-50 dark:bg-red-950/30' : 'border-gray-200 dark:border-gray-700 hover:border-gray-300'
                         }`}
                       >
                         <div className="grid gap-0.5 mb-2" style={{ gridTemplateColumns: `repeat(${d.cols}, 1fr)` }}>
                           {Array.from({ length: d.cols }).map((_, i) => (
-                            <div key={i} className="aspect-square bg-gray-300 rounded-sm" />
+                            <div key={i} className="aspect-square bg-gray-300 dark:bg-gray-600 rounded-sm" />
                           ))}
                         </div>
                         <p className={`text-xs font-medium text-center ${
-                          saved === d.id ? 'text-brand' : 'text-gray-600'
+                          saved === d.id ? 'text-brand' : 'text-gray-600 dark:text-gray-400'
                         }`}>{d.label}</p>
                       </button>
                     );
@@ -510,8 +509,8 @@ const SettingsView = () => {
           {activeTab === 'storage' && (
             <div className="space-y-6 animate-fade-in">
               <div>
-                <h2 className="text-lg font-semibold text-gray-900 mb-1">Storage Usage</h2>
-                <p className="text-sm text-gray-500">View how your storage is being used.</p>
+                <h2 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">Storage Usage</h2>
+                <p className="text-sm text-gray-500 dark:text-gray-400">View how your storage is being used.</p>
               </div>
               {storageLoading || !storage ? (
                 <div className="flex items-center justify-center h-32">
@@ -522,33 +521,30 @@ const SettingsView = () => {
                 const pct = Math.min((storage.totalBytes / storage.limitBytes) * 100, 100).toFixed(1);
                 return (
                   <>
-                    <div className="bg-gray-50 rounded-xl p-6 border border-gray-100">
+                    <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-6 border border-gray-100 dark:border-gray-700">
                       <div className="flex justify-between items-end mb-4">
                         <div>
-                          <p className="text-sm text-gray-500 font-medium mb-1">Total Used</p>
-                          <p className="text-3xl font-bold text-gray-900">
+                          <p className="text-sm text-gray-500 dark:text-gray-400 font-medium mb-1">Total Used</p>
+                          <p className="text-3xl font-bold text-gray-900 dark:text-white">
                             {fmt(storage.totalBytes)}
                             <span className="text-lg text-gray-400 font-normal"> / {fmt(storage.limitBytes)}</span>
                           </p>
                         </div>
-                        <span className="text-sm text-gray-500">{storage.count} files</span>
+                        <span className="text-sm text-gray-500 dark:text-gray-400">{storage.count} files</span>
                       </div>
-                      <div className="w-full bg-gray-200 rounded-full h-3 mb-2">
-                        <div
-                          className="bg-brand h-3 rounded-full transition-all"
-                          style={{ width: `${pct}%` }}
-                        />
+                      <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3 mb-2">
+                        <div className="bg-brand h-3 rounded-full transition-all" style={{ width: `${pct}%` }} />
                       </div>
-                      <p className="text-xs text-gray-500 text-right">{pct}% of {fmt(storage.limitBytes)} used</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400 text-right">{pct}% of {fmt(storage.limitBytes)} used</p>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="p-4 rounded-xl border border-gray-100 bg-white">
-                        <p className="text-sm text-gray-500 mb-1">Photos</p>
-                        <p className="text-xl font-semibold text-gray-900">{fmt(storage.photoBytes)}</p>
+                      <div className="p-4 rounded-xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800">
+                        <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">Photos</p>
+                        <p className="text-xl font-semibold text-gray-900 dark:text-white">{fmt(storage.photoBytes)}</p>
                       </div>
-                      <div className="p-4 rounded-xl border border-gray-100 bg-white">
-                        <p className="text-sm text-gray-500 mb-1">Videos</p>
-                        <p className="text-xl font-semibold text-gray-900">{fmt(storage.videoBytes)}</p>
+                      <div className="p-4 rounded-xl border border-gray-100 dark:border-gray-700 bg-white dark:bg-gray-800">
+                        <p className="text-sm text-gray-500 dark:text-gray-400 mb-1">Videos</p>
+                        <p className="text-xl font-semibold text-gray-900 dark:text-white">{fmt(storage.videoBytes)}</p>
                       </div>
                     </div>
                   </>
