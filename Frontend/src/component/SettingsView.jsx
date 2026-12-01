@@ -48,6 +48,32 @@ const SettingsView = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('profile');
 
+  // ── appearance state ───────────────────────────────────────────────────────
+  const [theme, setTheme] = useState(() => localStorage.getItem('app_theme') || 'light');
+  const [accent, setAccent] = useState(() => localStorage.getItem('app_accent') || '#EF4444');
+
+  const applyTheme = (t) => {
+    const resolved = t === 'system'
+      ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      : t;
+    document.documentElement.setAttribute('data-theme', resolved);
+    setTheme(t);
+    localStorage.setItem('app_theme', t);
+  };
+
+  const applyAccent = (color) => {
+    document.documentElement.style.setProperty('--color-brand', color);
+    setAccent(color);
+    localStorage.setItem('app_accent', color);
+  };
+
+  // apply saved theme/accent on mount
+  useEffect(() => {
+    applyTheme(theme);
+    applyAccent(accent);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // ── profile state ──────────────────────────────────────────────────────────
   const [profile, setProfile] = useState({ name: '', email: '', avatar: '' });
   const [profileLoading, setProfileLoading] = useState(true);

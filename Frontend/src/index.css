@@ -6,6 +6,24 @@
   --color-brand-light: #FEF2F2;
 }
 
+/* ── Theme variables ────────────────────────────────────────────────────────── */
+:root {
+  --bg-app:      #FAFAFA;
+  --bg-sidebar:  #ffffff;
+  --bg-card:     #ffffff;
+  --text-primary:   #111827;
+  --text-secondary: #6B7280;
+  --border-color:   #E5E7EB;
+}
+[data-theme="dark"] {
+  --bg-app:      #0f0f0f;
+  --bg-sidebar:  #1a1a1a;
+  --bg-card:     #1f1f1f;
+  --text-primary:   #f3f4f6;
+  --text-secondary: #9ca3af;
+  --border-color:   #2d2d2d;
+}
+
 /* ── Animations ────────────────────────────────────────────────────────────── */
 @keyframes fade-in {
   from { opacity: 0; transform: translateY(6px); }
