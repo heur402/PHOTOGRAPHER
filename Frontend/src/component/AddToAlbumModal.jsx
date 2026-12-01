@@ -24,22 +24,22 @@ const AddToAlbumModal = ({ albumId, availableMedia, onClose, onAdded }) => {
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 animate-fade-in" onClick={onClose}>
-      <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col" onClick={e => e.stopPropagation()}>
+      <div className="bg-white dark:bg-gray-900 w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden max-h-[85vh] flex flex-col" onClick={e => e.stopPropagation()}>
 
         {/* Header */}
-        <div className="p-6 flex justify-between items-center border-b border-gray-100 shrink-0">
+        <div className="p-6 flex justify-between items-center border-b border-gray-100 dark:border-gray-800 shrink-0">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">Add Media to Album</h2>
-            <p className="text-sm text-gray-500 mt-0.5">Select photos or videos from your library</p>
+            <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Add Media to Album</h2>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">Select photos or videos from your library</p>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-700 p-1"><X size={20} /></button>
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 p-1"><X size={20} /></button>
         </div>
 
         {/* Grid */}
         <div className="flex-1 overflow-y-auto p-6">
           {availableMedia.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center">
-              <p className="text-gray-500 font-medium">All your media is already in this album</p>
+              <p className="text-gray-500 dark:text-gray-400 font-medium">All your media is already in this album</p>
             </div>
           ) : (
             <div className="grid grid-cols-3 sm:grid-cols-4 gap-3">
@@ -75,8 +75,8 @@ const AddToAlbumModal = ({ albumId, availableMedia, onClose, onAdded }) => {
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex justify-end gap-3 shrink-0">
-          <button onClick={onClose} className="px-5 py-2.5 rounded-lg font-medium text-gray-600 hover:bg-gray-200 transition-colors">
+        <div className="px-6 py-4 bg-gray-50 dark:bg-gray-800/50 border-t border-gray-100 dark:border-gray-800 flex justify-end gap-3 shrink-0">
+          <button onClick={onClose} className="px-5 py-2.5 rounded-lg font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors">
             Cancel
           </button>
           <button

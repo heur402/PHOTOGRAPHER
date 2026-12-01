@@ -59,18 +59,18 @@ const FavoritesView = ({ onMediaClick, refreshKey, selectedIds, setSelectedIds }
       <div className="mb-6">
         <h1 className="text-2xl md:text-3xl font-semibold text-gray-900 flex items-center gap-3">
           Favorites
-          <span className="bg-gray-100 text-gray-500 text-sm py-0.5 px-2.5 rounded-full font-medium">{media.length}</span>
+          <span className="bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 text-sm py-0.5 px-2.5 rounded-full font-medium">{media.length}</span>
         </h1>
-        <p className="text-gray-500 text-sm mt-1">Your starred photos and videos for quick access</p>
+        <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">Your starred photos and videos for quick access</p>
       </div>
 
       {groups.length === 0 && (
         <div className="flex flex-col items-center justify-center py-24 text-center">
-          <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+          <div className="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mb-4">
             <Star size={28} className="text-gray-300" />
           </div>
-          <p className="text-gray-700 font-medium">No favorites yet</p>
-          <p className="text-gray-400 text-sm mt-1">Star photos or videos to find them here quickly</p>
+          <p className="text-gray-700 dark:text-gray-300 font-medium">No favorites yet</p>
+          <p className="text-gray-400 dark:text-gray-500 text-sm mt-1">Star photos or videos to find them here quickly</p>
         </div>
       )}
 
@@ -83,13 +83,13 @@ const FavoritesView = ({ onMediaClick, refreshKey, selectedIds, setSelectedIds }
               <button
                 onClick={() => toggleGroupSelection(group.items)}
                 className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${
-                  isGroupSelected ? 'bg-brand border-brand' : 'border-gray-300 hover:border-gray-400 bg-white'
+                  isGroupSelected ? 'bg-brand border-brand' : 'border-gray-300 dark:border-gray-600 hover:border-gray-400 bg-white dark:bg-gray-800'
                 }`}
               >
                 {isGroupSelected && <Check size={10} className="text-white" />}
               </button>
-              <h2 className="text-base font-semibold text-gray-700">
-                {group.date} <span className="text-gray-400 font-normal text-sm ml-1">({group.items.length})</span>
+              <h2 className="text-base font-semibold text-gray-700 dark:text-gray-300">
+                {group.date} <span className="text-gray-400 dark:text-gray-500 font-normal text-sm ml-1">({group.items.length})</span>
               </h2>
             </div>
 

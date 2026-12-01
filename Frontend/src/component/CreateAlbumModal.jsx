@@ -34,22 +34,22 @@ const CreateAlbumModal = ({ isOpen, onClose, onCreate }) => {
       onClick={onClose}
     >
       <div 
-        className="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden transform scale-100 transition-transform"
+        className="bg-white dark:bg-gray-900 w-full max-w-md rounded-2xl shadow-2xl overflow-hidden transform scale-100 transition-transform"
         onClick={e => e.stopPropagation()}
       >
         
         {/* Header */}
-        <div className="p-6 flex justify-between items-start border-b border-gray-100">
+        <div className="p-6 flex justify-between items-start border-b border-gray-100 dark:border-gray-800">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-#FFF0F0 flex items-center justify-center text-brand">
+            <div className="w-10 h-10 rounded-full bg-red-50 dark:bg-red-950/30 flex items-center justify-center text-brand">
               <FolderPlus size={20} />
             </div>
             <div>
-              <h2 className="text-lg font-semibold text-gray-900">Create New Album</h2>
-              <p className="text-sm text-gray-500">Group your photos into a new collection</p>
+              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">Create New Album</h2>
+              <p className="text-sm text-gray-500 dark:text-gray-400">Group your photos into a new collection</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-700 transition-colors p-1">
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors p-1">
             <X size={20} />
           </button>
         </div>
@@ -59,13 +59,13 @@ const CreateAlbumModal = ({ isOpen, onClose, onCreate }) => {
           <div className="p-6 space-y-4">
             {/* Album Name Input */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Album Name <span className="text-brand">*</span></label>
-              <input 
-                type="text" 
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Album Name <span className="text-brand">*</span></label>
+              <input
+                type="text"
                 value={albumName}
                 onChange={(e) => setAlbumName(e.target.value)}
                 placeholder="e.g., Summer Vacation, Family, Work..."
-                className="w-full px-4 py-3 rounded-lg bg-[#F3F4F6] border-none outline-none focus:ring-2 focus:ring-gray-900 transition-all text-gray-900 placeholder-gray-500"
+                className="w-full px-4 py-3 rounded-lg bg-gray-100 dark:bg-gray-800 border border-transparent dark:border-gray-700 outline-none focus:ring-2 focus:ring-brand transition-all text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-500"
                 autoFocus
                 required
               />
@@ -73,24 +73,24 @@ const CreateAlbumModal = ({ isOpen, onClose, onCreate }) => {
 
             {/* Description Textarea */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Description <span className="text-gray-400 font-normal">(Optional)</span></label>
-              <textarea 
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Description <span className="text-gray-400 font-normal">(Optional)</span></label>
+              <textarea
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Add a short description for this album..."
                 rows="3"
-                className="w-full px-4 py-3 rounded-lg bg-[#F3F4F6] border-none outline-none focus:ring-2 focus:ring-gray-900 transition-all text-gray-900 placeholder-gray-500 resize-none"
+                className="w-full px-4 py-3 rounded-lg bg-gray-100 dark:bg-gray-800 border border-transparent dark:border-gray-700 outline-none focus:ring-2 focus:ring-brand transition-all text-gray-900 dark:text-gray-100 placeholder-gray-500 resize-none"
               />
             </div>
           </div>
 
           {error && <p className="text-sm text-red-500 px-6">{error}</p>}
           {/* Footer */}
-          <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex justify-end gap-3">
+          <div className="px-6 py-4 bg-gray-50 dark:bg-gray-800/50 border-t border-gray-100 dark:border-gray-800 flex justify-end gap-3">
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2.5 rounded-lg font-medium text-gray-600 hover:bg-gray-200 transition-colors"
+              className="px-5 py-2.5 rounded-lg font-medium text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
             >
               Cancel
             </button>

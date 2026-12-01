@@ -43,11 +43,11 @@ const TrashView = ({ onMediaClick, refreshKey }) => {
     <div className="animate-fade-in">
       <div className="flex justify-between items-end mb-6">
         <div>
-          <h1 className="text-2xl md:text-3xl font-semibold text-gray-900 flex items-center gap-3">
+          <h1 className="text-2xl md:text-3xl font-semibold text-gray-900 dark:text-white flex items-center gap-3">
             Trash
-            <span className="bg-gray-100 text-gray-500 text-sm py-0.5 px-2.5 rounded-full font-medium">{items.length}</span>
+            <span className="bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 text-sm py-0.5 px-2.5 rounded-full font-medium">{items.length}</span>
           </h1>
-          <p className="text-gray-500 text-sm mt-1">Items in trash can be restored or permanently removed</p>
+          <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">Items in trash can be restored or permanently removed</p>
         </div>
         {items.length > 0 && (
           <button
@@ -61,17 +61,17 @@ const TrashView = ({ onMediaClick, refreshKey }) => {
 
       {items.length === 0 && (
         <div className="flex flex-col items-center justify-center py-24 text-center">
-          <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+          <div className="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mb-4">
             <Trash2 size={28} className="text-gray-400" />
           </div>
-          <p className="text-gray-700 font-medium">Trash is empty</p>
-          <p className="text-gray-400 text-sm mt-1">Deleted items will appear here</p>
+          <p className="text-gray-700 dark:text-gray-300 font-medium">Trash is empty</p>
+          <p className="text-gray-400 dark:text-gray-500 text-sm mt-1">Deleted items will appear here</p>
         </div>
       )}
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
         {items.map(item => (
-          <div key={item._id} className="bg-white border border-gray-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
+          <div key={item._id} className="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
             <div className="relative aspect-square cursor-pointer" onClick={() => onMediaClick?.(item)}>
               <img src={item.data || item.url} alt={item.originalName} className="w-full h-full object-cover" />
               {item.type === 'video' && (
@@ -81,7 +81,7 @@ const TrashView = ({ onMediaClick, refreshKey }) => {
               )}
             </div>
             <div className="px-3 py-2.5 flex items-center justify-between gap-2">
-              <p className="text-xs font-medium text-gray-700 truncate">{item.originalName}</p>
+              <p className="text-xs font-medium text-gray-700 dark:text-gray-300 truncate">{item.originalName}</p>
               <div className="flex items-center gap-1 shrink-0">
                 <button
                   onClick={() => handleRestore(item._id)}

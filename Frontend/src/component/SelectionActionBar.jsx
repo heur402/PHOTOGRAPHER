@@ -5,12 +5,12 @@ const SelectionActionBar = ({ selectedCount, onClear, onFavorite, onAddToAlbum, 
 
   return (
     <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] pointer-events-none animate-slide-up">
-      <div className="pointer-events-auto bg-white rounded-full shadow-[0_8px_32px_rgba(0,0,0,0.15)] border border-gray-100 flex items-center px-2 py-2 gap-1">
+      <div className="pointer-events-auto bg-white dark:bg-gray-900 rounded-full shadow-[0_8px_32px_rgba(0,0,0,0.15)] border border-gray-100 dark:border-gray-700 flex items-center px-2 py-2 gap-1">
 
         {/* Clear */}
         <button
           onClick={onClear}
-          className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-500 transition-colors shrink-0"
+          className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500 dark:text-gray-400 transition-colors shrink-0"
           title="Clear selection"
         >
           <X size={16} />
@@ -21,12 +21,12 @@ const SelectionActionBar = ({ selectedCount, onClear, onFavorite, onAddToAlbum, 
           {selectedCount} selected
         </span>
 
-        <div className="w-px h-5 bg-gray-200 mx-1 shrink-0" />
+        <div className="w-px h-5 bg-gray-200 dark:bg-gray-700 mx-1 shrink-0" />
 
         {/* Favorite */}
         <button
           onClick={onFavorite}
-          className="flex items-center gap-2 px-3 py-2 rounded-full hover:bg-gray-100 text-sm font-medium text-gray-700 transition-colors whitespace-nowrap"
+          className="flex items-center gap-2 px-3 py-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-sm font-medium text-gray-700 dark:text-gray-300 transition-colors whitespace-nowrap"
         >
           <Star size={15} />
           <span className="hidden sm:inline">Favorite</span>
@@ -35,7 +35,7 @@ const SelectionActionBar = ({ selectedCount, onClear, onFavorite, onAddToAlbum, 
         {/* Add to Album */}
         <button
           onClick={onAddToAlbum}
-          className="flex items-center gap-2 px-3 py-2 rounded-full hover:bg-gray-100 text-sm font-medium text-gray-700 transition-colors whitespace-nowrap"
+          className="flex items-center gap-2 px-3 py-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 text-sm font-medium text-gray-700 dark:text-gray-300 transition-colors whitespace-nowrap"
         >
           <FolderPlus size={15} />
           <span className="hidden sm:inline">Add to album</span>

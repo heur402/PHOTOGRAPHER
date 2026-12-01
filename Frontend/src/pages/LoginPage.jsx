@@ -42,7 +42,7 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="flex h-screen w-full bg-white font-sans">
+    <div className="flex h-screen w-full bg-white dark:bg-gray-950 font-sans">
 
       {/* Left Side */}
       <div className="hidden lg:flex w-1/2 relative bg-black overflow-hidden rounded-r-[2rem] my-4 ml-4">
@@ -58,7 +58,7 @@ const LoginPage = () => {
       </div>
 
       {/* Right Side */}
-      <div className="w-full lg:w-1/2 flex flex-col justify-center items-center p-8 relative">
+      <div className="w-full lg:w-1/2 flex flex-col justify-center items-center p-8 relative bg-white dark:bg-gray-950">
 
         <div className="absolute top-12 flex items-center justify-center">
           <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -70,10 +70,10 @@ const LoginPage = () => {
 
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
-            <h2 className="text-4xl text-gray-900 mb-2" style={{ fontFamily: "'Playfair Display', serif" }}>
+            <h2 className="text-4xl text-gray-900 dark:text-white mb-2" style={{ fontFamily: "'Playfair Display', serif" }}>
               {isLogin ? 'Welcome Back' : 'Create an Account'}
             </h2>
-            <p className="text-gray-500 text-sm">
+            <p className="text-gray-500 dark:text-gray-400 text-sm">
               {isLogin
                 ? 'Enter your email and password to access your photo library'
                 : 'Sign up to start storing and organizing your photos'}
@@ -91,34 +91,34 @@ const LoginPage = () => {
 
             {!isLogin && (
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Full Name</label>
                 <input
                   type="text"
                   name="name"
                   value={form.name}
                   onChange={handleChange}
                   placeholder="Enter your full name"
-                  className="w-full px-4 py-3 rounded-lg bg-[#F3F4F6] border-none outline-none focus:ring-2 focus:ring-gray-900 transition-all text-gray-900 placeholder-gray-500"
+                  className="w-full px-4 py-3 rounded-lg bg-gray-100 dark:bg-gray-800 border border-transparent dark:border-gray-700 outline-none focus:ring-2 focus:ring-brand transition-all text-gray-900 dark:text-gray-100 placeholder-gray-500"
                   required
                 />
               </div>
             )}
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Email</label>
               <input
                 type="email"
                 name="email"
                 value={form.email}
                 onChange={handleChange}
                 placeholder="Enter your email"
-                className="w-full px-4 py-3 rounded-lg bg-[#F3F4F6] border-none outline-none focus:ring-2 focus:ring-gray-900 transition-all text-gray-900 placeholder-gray-500"
+                className="w-full px-4 py-3 rounded-lg bg-gray-100 dark:bg-gray-800 border border-transparent dark:border-gray-700 outline-none focus:ring-2 focus:ring-brand transition-all text-gray-900 dark:text-gray-100 placeholder-gray-500"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">Password</label>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Password</label>
               <div className="relative">
                 <input
                   type={showPassword ? 'text' : 'password'}
@@ -126,7 +126,7 @@ const LoginPage = () => {
                   value={form.password}
                   onChange={handleChange}
                   placeholder="Enter your password"
-                  className="w-full px-4 py-3 rounded-lg bg-[#F3F4F6] border-none outline-none focus:ring-2 focus:ring-gray-900 transition-all text-gray-900 placeholder-gray-500"
+                  className="w-full px-4 py-3 rounded-lg bg-gray-100 dark:bg-gray-800 border border-transparent dark:border-gray-700 outline-none focus:ring-2 focus:ring-brand transition-all text-gray-900 dark:text-gray-100 placeholder-gray-500"
                   required
                 />
                 <button
@@ -141,11 +141,11 @@ const LoginPage = () => {
 
             {isLogin && (
               <div className="flex items-center justify-between text-sm">
-                <label className="flex items-center gap-2 cursor-pointer text-gray-600">
+                <label className="flex items-center gap-2 cursor-pointer text-gray-600 dark:text-gray-400">
                   <input type="checkbox" className="w-4 h-4 rounded border-gray-300 accent-black" />
                   Remember me
                 </label>
-                <a href="#" className="font-medium text-gray-600 hover:text-gray-900">Forgot Password</a>
+                <a href="#" className="font-medium text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">Forgot Password</a>
               </div>
             )}
 
@@ -159,9 +159,9 @@ const LoginPage = () => {
             </button>
           </form>
 
-          <p className="text-center text-sm text-gray-500 mt-8">
+          <p className="text-center text-sm text-gray-500 dark:text-gray-400 mt-8">
             {isLogin ? "Don't have an account? " : 'Already have an account? '}
-            <button onClick={switchMode} className="font-semibold text-gray-900 hover:underline">
+            <button onClick={switchMode} className="font-semibold text-gray-900 dark:text-white hover:underline">
               {isLogin ? 'Sign Up' : 'Sign In'}
             </button>
           </p>

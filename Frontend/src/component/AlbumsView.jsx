@@ -32,11 +32,11 @@ const AlbumsView = ({ onCreateAlbumClick, onAlbumClick, refreshKey }) => {
   return (
     <div className="animate-fade-in">
       <div className="mb-6">
-        <h1 className="text-2xl md:text-3xl font-semibold text-gray-900 flex items-center gap-3">
+        <h1 className="text-2xl md:text-3xl font-semibold text-gray-900 dark:text-white flex items-center gap-3">
           Albums
-          <span className="bg-gray-100 text-gray-500 text-sm py-0.5 px-2.5 rounded-full font-medium">{albums.length}</span>
+          <span className="bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 text-sm py-0.5 px-2.5 rounded-full font-medium">{albums.length}</span>
         </h1>
-        <p className="text-gray-500 text-sm mt-1">Group your photos into beautiful stories</p>
+        <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">Group your photos into beautiful stories</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
@@ -44,12 +44,12 @@ const AlbumsView = ({ onCreateAlbumClick, onAlbumClick, refreshKey }) => {
         {/* New Album card */}
         <button
           onClick={onCreateAlbumClick}
-          className="border-2 border-dashed border-gray-200 rounded-2xl flex flex-col items-center justify-center h-64 cursor-pointer hover:border-brand hover:bg-red-50 transition-all group w-full outline-none"
+          className="border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-2xl flex flex-col items-center justify-center h-64 cursor-pointer hover:border-brand hover:bg-red-50 dark:hover:bg-red-950/20 transition-all group w-full outline-none"
         >
           <div className="w-12 h-12 bg-red-50 rounded-full flex items-center justify-center text-brand mb-3 group-hover:bg-brand group-hover:text-white transition-colors">
             <Plus size={24} />
           </div>
-          <span className="font-medium text-gray-700">New Album</span>
+          <span className="font-medium text-gray-700 dark:text-gray-300">New Album</span>
         </button>
 
         {/* Album cards */}
@@ -57,10 +57,10 @@ const AlbumsView = ({ onCreateAlbumClick, onAlbumClick, refreshKey }) => {
           <div
             key={album._id}
             onClick={() => onAlbumClick(album)}
-            className="bg-white rounded-2xl border border-gray-100 overflow-hidden hover:shadow-lg transition-all hover:-translate-y-0.5 cursor-pointer group relative"
+            className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 overflow-hidden hover:shadow-lg transition-all hover:-translate-y-0.5 cursor-pointer group relative"
           >
             {/* Cover */}
-            <div className="w-full h-44 bg-gray-100 flex items-center justify-center overflow-hidden">
+            <div className="w-full h-44 bg-gray-100 dark:bg-gray-800 flex items-center justify-center overflow-hidden">
               {album.coverImage ? (
                 <img src={album.coverImage} alt={album.name} className="w-full h-full object-cover" />
               ) : (
@@ -70,8 +70,8 @@ const AlbumsView = ({ onCreateAlbumClick, onAlbumClick, refreshKey }) => {
 
             <div className="p-4 flex items-start justify-between">
               <div>
-                <h3 className="text-base font-semibold text-gray-900 mb-1 truncate max-w-[140px]">{album.name}</h3>
-                <p className="text-sm text-gray-500">{album.count} {album.count === 1 ? 'item' : 'items'}</p>
+                <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-1 truncate max-w-[140px]">{album.name}</h3>
+                <p className="text-sm text-gray-500 dark:text-gray-400">{album.count} {album.count === 1 ? 'item' : 'items'}</p>
               </div>
               {/* Delete button */}
               <button
@@ -88,8 +88,8 @@ const AlbumsView = ({ onCreateAlbumClick, onAlbumClick, refreshKey }) => {
         {albums.length === 0 && (
           <div className="col-span-full flex flex-col items-center justify-center py-16 text-center">
             <FolderOpen size={40} className="text-gray-300 mb-3" />
-            <p className="text-gray-600 font-medium">No albums yet</p>
-            <p className="text-gray-400 text-sm mt-1">Create your first album to organize your media</p>
+            <p className="text-gray-600 dark:text-gray-400 font-medium">No albums yet</p>
+            <p className="text-gray-400 dark:text-gray-500 text-sm mt-1">Create your first album to organize your media</p>
           </div>
         )}
       </div>

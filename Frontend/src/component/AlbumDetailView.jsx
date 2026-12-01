@@ -54,16 +54,16 @@ const AlbumDetailView = ({ album, onBack, onMediaClick }) => {
       <div className="flex items-center gap-4 mb-6">
         <button
           onClick={onBack}
-          className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-gray-100 text-gray-600 transition-colors"
+          className="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-600 dark:text-gray-400 transition-colors"
         >
           <ArrowLeft size={20} />
         </button>
         <div className="flex-1">
-          <h1 className="text-2xl md:text-3xl font-semibold text-gray-900 flex items-center gap-3">
+          <h1 className="text-2xl md:text-3xl font-semibold text-gray-900 dark:text-white flex items-center gap-3">
             {detail?.name}
-            <span className="bg-gray-100 text-gray-500 text-sm py-0.5 px-2.5 rounded-full font-medium">{items.length}</span>
+            <span className="bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 text-sm py-0.5 px-2.5 rounded-full font-medium">{items.length}</span>
           </h1>
-          {detail?.description && <p className="text-gray-500 text-sm mt-1">{detail.description}</p>}
+          {detail?.description && <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">{detail.description}</p>}
         </div>
         <button
           onClick={openAddModal}
@@ -75,7 +75,7 @@ const AlbumDetailView = ({ album, onBack, onMediaClick }) => {
 
       {/* Selection bar */}
       {selectedIds.length > 0 && (
-        <div className="flex items-center gap-3 mb-4 px-4 py-3 bg-red-50 rounded-xl border border-red-100">
+        <div className="flex items-center gap-3 mb-4 px-4 py-3 bg-red-50 dark:bg-red-950/30 rounded-xl border border-red-100 dark:border-red-900">
           <span className="text-sm font-medium text-brand">{selectedIds.length} selected</span>
           <button
             onClick={handleRemoveSelected}
@@ -91,8 +91,8 @@ const AlbumDetailView = ({ album, onBack, onMediaClick }) => {
       {items.length === 0 && (
         <div className="flex flex-col items-center justify-center py-24 text-center">
           <FolderOpen size={40} className="text-gray-300 mb-3" />
-          <p className="text-gray-600 font-medium">This album is empty</p>
-          <p className="text-gray-400 text-sm mt-1">Click "Add Media" to add photos or videos</p>
+          <p className="text-gray-600 dark:text-gray-400 font-medium">This album is empty</p>
+          <p className="text-gray-400 dark:text-gray-500 text-sm mt-1">Click "Add Media" to add photos or videos</p>
         </div>
       )}
 
