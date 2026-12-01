@@ -38,7 +38,7 @@ const Sidebar = ({ activeTab, setActiveTab, isOpen, setIsOpen, onUploadClick, on
       {/* Sidebar Container */}
       <aside 
         className={`
-          fixed top-[72px] bottom-0 left-0 bg-white border-r border-gray-200 z-50 flex flex-col justify-between transition-all duration-300
+          fixed top-[72px] bottom-0 left-0 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 z-50 flex flex-col justify-between transition-all duration-300
           lg:w-[260px] lg:translate-x-0
           md:w-[80px] md:translate-x-0
           w-[280px] ${isOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'}
@@ -46,9 +46,9 @@ const Sidebar = ({ activeTab, setActiveTab, isOpen, setIsOpen, onUploadClick, on
       >
         <div className="flex flex-col h-full">
           {/* Mobile Header with Close Button */}
-          <div className="flex justify-between items-center p-5 lg:hidden md:hidden border-b border-gray-100">
-            <span className="font-bold text-lg text-gray-900">Menu</span>
-            <button onClick={() => setIsOpen(false)} className="text-gray-400 hover:text-gray-800 bg-gray-50 rounded-full p-2">
+          <div className="flex justify-between items-center p-5 lg:hidden md:hidden border-b border-gray-100 dark:border-gray-800">
+            <span className="font-bold text-lg text-gray-900 dark:text-white">Menu</span>
+            <button onClick={() => setIsOpen(false)} className="text-gray-400 hover:text-gray-800 dark:hover:text-white bg-gray-50 dark:bg-gray-800 rounded-full p-2">
               <X size={20} />
             </button>
           </div>
@@ -57,13 +57,13 @@ const Sidebar = ({ activeTab, setActiveTab, isOpen, setIsOpen, onUploadClick, on
           <div className="hidden lg:block px-4 space-y-3 pt-6 mb-6">
             <button
               onClick={onUploadClick}
-              className="w-full flex items-center justify-center gap-2 border border-gray-200 rounded-full py-2.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 transition-colors"
+              className="w-full flex items-center justify-center gap-2 border border-gray-200 dark:border-gray-700 rounded-full py-2.5 text-sm font-medium text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
             >
               <Plus size={16} /> Upload Photos
             </button>
             <button
               onClick={onCreateAlbumClick}
-              className="w-full flex items-center justify-center gap-2 border border-gray-200 rounded-full py-2.5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 transition-colors"
+              className="w-full flex items-center justify-center gap-2 border border-gray-200 dark:border-gray-700 rounded-full py-2.5 text-sm font-medium text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
             >
               <Folder size={16} /> Create Album
             </button>
@@ -81,9 +81,9 @@ const Sidebar = ({ activeTab, setActiveTab, isOpen, setIsOpen, onUploadClick, on
                     setIsOpen(false);
                   }}
                   className={`w-full flex items-center gap-4 px-4 py-3.5 rounded-xl text-[15px] font-medium transition-colors ${
-                    isActive 
-                      ? 'bg-red-50 text-red-600' 
-                      : 'text-gray-600 hover:bg-gray-50'
+                    isActive
+                      ? 'bg-red-50 dark:bg-red-950 text-red-600'
+                      : 'text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800'
                   } md:justify-center lg:justify-start`}
                 >
                   {item.icon}
@@ -96,14 +96,14 @@ const Sidebar = ({ activeTab, setActiveTab, isOpen, setIsOpen, onUploadClick, on
 
         {/* Storage Meter */}
         {/* Desktop: full card */}
-        <div className="hidden lg:block p-4 m-4 border border-gray-200 rounded-xl shrink-0">
+        <div className="hidden lg:block p-4 m-4 border border-gray-200 dark:border-gray-700 rounded-xl shrink-0">
           <div className="flex justify-between items-center text-sm mb-3">
-            <span className="flex items-center gap-2 text-gray-600 font-medium">
+            <span className="flex items-center gap-2 text-gray-600 dark:text-gray-400 font-medium">
               <HardDrive size={16} /> Storage
             </span>
-            <span className="font-bold text-[13px] text-gray-900">{fmt(storage?.totalBytes)}</span>
+            <span className="font-bold text-[13px] text-gray-900 dark:text-white">{fmt(storage?.totalBytes)}</span>
           </div>
-          <div className="w-full bg-gray-100 rounded-full h-1.5 mb-3">
+          <div className="w-full bg-gray-100 dark:bg-gray-700 rounded-full h-1.5 mb-3">
             <div className="bg-brand h-1.5 rounded-full transition-all" style={{ width: `${pct}%` }} />
           </div>
           <div className="flex justify-between text-[11px] text-gray-400 font-medium">
@@ -113,9 +113,9 @@ const Sidebar = ({ activeTab, setActiveTab, isOpen, setIsOpen, onUploadClick, on
         </div>
 
         {/* Tablet (md): compact icon + mini bar */}
-        <div className="hidden md:flex lg:hidden flex-col items-center gap-1 p-3 mx-2 mb-4 border border-gray-200 rounded-xl shrink-0">
-          <HardDrive size={16} className="text-gray-500" />
-          <div className="w-full bg-gray-100 rounded-full h-1">
+        <div className="hidden md:flex lg:hidden flex-col items-center gap-1 p-3 mx-2 mb-4 border border-gray-200 dark:border-gray-700 rounded-xl shrink-0">
+          <HardDrive size={16} className="text-gray-500 dark:text-gray-400" />
+          <div className="w-full bg-gray-100 dark:bg-gray-700 rounded-full h-1">
             <div className="bg-brand h-1 rounded-full transition-all" style={{ width: `${pct}%` }} />
           </div>
           <span className="text-[10px] text-gray-400 font-medium">{pct.toFixed(0)}%</span>

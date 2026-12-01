@@ -154,7 +154,7 @@ const HomePage = () => {
         onCreateAlbumClick={() => setIsCreateAlbumModalOpen(true)}
       />
 
-      <main className="ml-0 md:ml-[80px] lg:ml-[260px] h-[calc(100vh-72px)] mt-[72px] overflow-y-auto transition-all duration-300">
+      <main className="ml-0 md:ml-[80px] lg:ml-[260px] h-[calc(100vh-72px)] mt-[72px] overflow-y-auto transition-all duration-300 dark:bg-gray-950">
         <div className="px-4 md:px-8 py-8">
           {renderContent()}
         </div>
