@@ -97,6 +97,8 @@ export default function SharedAlbumPage() {
               >
                 {item.type === 'image' ? (
                   <img src={item.data} alt={item.originalName} className="w-full h-full object-cover" />
+                ) : item.thumbnail ? (
+                  <img src={item.thumbnail} alt={item.originalName} className="w-full h-full object-cover" />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center bg-gray-900">
                     <Video size={32} className="text-gray-400" />
@@ -178,7 +180,9 @@ export default function SharedAlbumPage() {
               >
                 {item.type === 'image'
                   ? <img src={item.data} alt="" className="w-full h-full object-cover" />
-                  : <div className="w-full h-full bg-gray-700 flex items-center justify-center"><Video size={14} className="text-gray-400" /></div>
+                  : item.thumbnail
+                    ? <img src={item.thumbnail} alt="" className="w-full h-full object-cover" />
+                    : <div className="w-full h-full bg-gray-700 flex items-center justify-center"><Video size={14} className="text-gray-400" /></div>
                 }
               </button>
             ))}

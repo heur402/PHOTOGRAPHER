@@ -28,6 +28,7 @@ const safeMap = (m) => ({
   size:         m.size,
   type:         m.type,
   data:         m.data,
+  thumbnail:    m.thumbnail || '',
   gridfsId:     m.gridfsId,
   isFavorite:   m.isFavorite,
   inTrash:      m.inTrash,
@@ -44,9 +45,10 @@ const uploadMedia = async (req, res) => {
     const saved = await Promise.all(
       req.files.map(async (file) => {
         const isVideo = file.mimetype.startsWith('video/');
+        // thumbnails sent as JSON map: { [originalname]: base64string }
+        const thumbnails = req.body.thumbnails ? JSON.parse(req.body.thumbnails) : {};
 
         if (isVideo) {
-          // Store in GridFS — no 16MB limit
           const gridfsId = await uploadToGridFS(file.buffer, file.originalname, file.mimetype);
           return Media.create({
             originalName: file.originalname,
@@ -54,6 +56,7 @@ const uploadMedia = async (req, res) => {
             size:         file.size,
             type:         'video',
             data:         '',
+            thumbnail:    thumbnails[file.originalname] || '',
             gridfsId,
             uploadedBy:   req.user._id,
           });

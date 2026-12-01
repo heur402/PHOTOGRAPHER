@@ -127,19 +127,28 @@ const PhotosView = ({ onMediaClick, refreshKey, selectedIds, setSelectedIds }) =
                   <div
                     key={item._id}
                     onClick={() => onMediaClick?.(item, filtered)}
-                    className={`group relative aspect-square rounded-xl overflow-hidden cursor-pointer bg-gray-200 transition-all ${
+                    className={`group relative aspect-square rounded-xl overflow-hidden cursor-pointer bg-gray-200 dark:bg-gray-800 transition-all ${
                       isSelected ? 'ring-4 ring-brand ring-offset-2' : ''
                     }`}
                   >
-                    <img
-                      src={item.data}
-                      alt={item.originalName}
-                      className={`w-full h-full object-cover transition-transform duration-300 ${isSelected ? 'scale-105' : 'group-hover:scale-105'}`}
-                    />
-                    {item.type === 'video' && !item.data && (
-                      <div className="absolute inset-0 bg-gray-900 flex items-center justify-center">
-                        <Play size={32} className="text-white opacity-80" />
-                      </div>
+                    {item.type === 'video' ? (
+                      item.thumbnail ? (
+                        <img
+                          src={item.thumbnail}
+                          alt={item.originalName}
+                          className={`w-full h-full object-cover transition-transform duration-300 ${isSelected ? 'scale-105' : 'group-hover:scale-105'}`}
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center bg-gray-900">
+                          <Play size={32} className="text-white opacity-60" />
+                        </div>
+                      )
+                    ) : (
+                      <img
+                        src={item.data}
+                        alt={item.originalName}
+                        className={`w-full h-full object-cover transition-transform duration-300 ${isSelected ? 'scale-105' : 'group-hover:scale-105'}`}
+                      />
                     )}
                     {isSelected && <div className="absolute inset-0 bg-black/20" />}
 

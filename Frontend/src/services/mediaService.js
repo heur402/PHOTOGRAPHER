@@ -16,13 +16,49 @@ const handle = async (res) => {
   return data;
 };
 
+// Generate a thumbnail base64 from a video File object
+const generateVideoThumbnail = (file) =>
+  new Promise((resolve) => {
+    const url    = URL.createObjectURL(file);
+    const video  = document.createElement('video');
+    const canvas = document.createElement('canvas');
+    video.muted       = true;
+    video.preload     = 'metadata';
+    video.crossOrigin = 'anonymous';
+    video.src         = url;
+    video.onloadeddata = () => {
+      video.currentTime = Math.min(1, video.duration * 0.1);
+    };
+    video.onseeked = () => {
+      canvas.width  = 320;
+      canvas.height = Math.round(320 * (video.videoHeight / video.videoWidth)) || 180;
+      canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      resolve(canvas.toDataURL('image/jpeg', 0.7));
+    };
+    video.onerror = () => { URL.revokeObjectURL(url); resolve(''); };
+  });
+
 // Upload multiple files with per-file onProgress(id, percent) callback
-export const uploadFiles = (files, onProgress) => {
+export const uploadFiles = async (files, onProgress) => {
+  // Pre-generate thumbnails for all video files
+  const thumbnails = {};
+  await Promise.all(
+    files.map(async ({ file }) => {
+      if (file.type.startsWith('video/')) {
+        thumbnails[file.name] = await generateVideoThumbnail(file);
+      }
+    })
+  );
+
   return Promise.all(
     files.map(({ id, file }) =>
       new Promise((resolve, reject) => {
         const form = new FormData();
         form.append('files', file);
+        // Only attach thumbnails map once (backend reads it per file by name)
+        if (Object.keys(thumbnails).length)
+          form.append('thumbnails', JSON.stringify(thumbnails));
 
         const xhr = new XMLHttpRequest();
         xhr.open('POST', `${BASE}/upload`);
@@ -37,11 +73,8 @@ export const uploadFiles = (files, onProgress) => {
           if (xhr.status === 201) {
             resolve(JSON.parse(xhr.responseText));
           } else {
-            try {
-              reject(new Error(JSON.parse(xhr.responseText).message));
-            } catch {
-              reject(new Error('Upload failed'));
-            }
+            try { reject(new Error(JSON.parse(xhr.responseText).message)); }
+            catch { reject(new Error('Upload failed')); }
           }
         };
         xhr.onerror = () => reject(new Error('Network error'));
