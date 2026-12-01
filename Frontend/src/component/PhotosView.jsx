@@ -66,19 +66,19 @@ const PhotosView = ({ onMediaClick, refreshKey, selectedIds, setSelectedIds }) =
       {/* Header */}
       <div className="flex flex-col md:flex-row md:justify-between md:items-end gap-4 mb-6">
         <div>
-          <h1 className="text-2xl md:text-3xl font-semibold text-gray-900 flex items-center gap-3">
+          <h1 className="text-2xl md:text-3xl font-semibold text-gray-900 dark:text-white flex items-center gap-3">
             Photos & Videos
-            <span className="bg-gray-100 text-gray-500 text-sm py-0.5 px-2.5 rounded-full font-medium">{filtered.length}</span>
+            <span className="bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 text-sm py-0.5 px-2.5 rounded-full font-medium">{filtered.length}</span>
           </h1>
-          <p className="text-gray-500 text-sm mt-1">All your preserved photos and videos, automatically organized by date</p>
+          <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">All your preserved photos and videos, automatically organized by date</p>
         </div>
-        <div className="flex bg-gray-100 p-1 rounded-full self-start md:self-auto shrink-0">
+        <div className="flex bg-gray-100 dark:bg-gray-800 p-1 rounded-full self-start md:self-auto shrink-0">
           {['All', 'Photos', 'Videos'].map(f => (
             <button
               key={f}
               onClick={() => setActiveFilter(f)}
               className={`px-4 py-1.5 rounded-full text-sm font-medium flex items-center gap-1.5 transition-all ${
-                activeFilter === f ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'
+                activeFilter === f ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm' : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200'
               }`}
             >
               {f === 'Photos' && <ImageIcon size={14} />}
@@ -92,11 +92,11 @@ const PhotosView = ({ onMediaClick, refreshKey, selectedIds, setSelectedIds }) =
       {/* Empty state */}
       {groups.length === 0 && (
         <div className="flex flex-col items-center justify-center py-24 text-center">
-          <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+          <div className="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mb-4">
             <ImageIcon size={28} className="text-gray-400" />
           </div>
-          <p className="text-gray-700 font-medium">No media yet</p>
-          <p className="text-gray-400 text-sm mt-1">Upload your first photo or video to get started</p>
+          <p className="text-gray-700 dark:text-gray-300 font-medium">No media yet</p>
+          <p className="text-gray-400 dark:text-gray-500 text-sm mt-1">Upload your first photo or video to get started</p>
         </div>
       )}
 
@@ -110,13 +110,13 @@ const PhotosView = ({ onMediaClick, refreshKey, selectedIds, setSelectedIds }) =
               <button
                 onClick={() => toggleGroupSelection(group.items)}
                 className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors ${
-                  isGroupSelected ? 'bg-brand border-brand' : 'border-gray-300 hover:border-gray-400 bg-white'
+                  isGroupSelected ? 'bg-brand border-brand' : 'border-gray-300 dark:border-gray-600 hover:border-gray-400 bg-white dark:bg-gray-800'
                 }`}
               >
                 {isGroupSelected && <Check size={10} className="text-white" />}
               </button>
-              <h2 className="text-base font-semibold text-gray-700">
-                {group.date} <span className="text-gray-400 font-normal text-sm ml-1">({group.items.length})</span>
+              <h2 className="text-base font-semibold text-gray-700 dark:text-gray-300">
+                {group.date} <span className="text-gray-400 dark:text-gray-500 font-normal text-sm ml-1">({group.items.length})</span>
               </h2>
             </div>
 
