@@ -398,28 +398,107 @@ const SettingsView = () => {
 
           {/* ── APPEARANCE TAB ──────────────────────────────────────────────── */}
           {activeTab === 'appearance' && (
-            <div className="animate-fade-in">
-              <div className="mb-6">
+            <div className="space-y-8 animate-fade-in">
+              <div>
                 <h2 className="text-lg font-semibold text-gray-900 mb-1">Appearance</h2>
-                <p className="text-sm text-gray-500">Customize how the app looks.</p>
+                <p className="text-sm text-gray-500">Customize how the app looks and feels.</p>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                {[
-                  { label: 'Light', active: true },
-                  { label: 'Dark', active: false },
-                  { label: 'System', active: false },
-                ].map(theme => (
-                  <button
-                    key={theme.label}
-                    className={`p-4 rounded-xl border-2 text-sm font-medium transition-colors ${
-                      theme.active ? 'border-brand bg-red-50 text-brand' : 'border-gray-200 text-gray-600 hover:border-gray-300'
-                    }`}
-                  >
-                    {theme.label}
-                  </button>
-                ))}
+
+              {/* Theme */}
+              <div>
+                <h3 className="text-sm font-semibold text-gray-700 mb-3">Theme</h3>
+                <div className="grid grid-cols-3 gap-3">
+                  {[
+                    { id: 'light',  label: 'Light',  preview: 'bg-white border-gray-200',      dot: 'bg-gray-200' },
+                    { id: 'dark',   label: 'Dark',   preview: 'bg-gray-900 border-gray-700',   dot: 'bg-gray-600' },
+                    { id: 'system', label: 'System', preview: 'bg-gradient-to-br from-white to-gray-900 border-gray-300', dot: 'bg-gray-400' },
+                  ].map(t => (
+                    <button
+                      key={t.id}
+                      onClick={() => applyTheme(t.id)}
+                      className={`relative p-3 rounded-xl border-2 transition-all ${
+                        theme === t.id ? 'border-brand' : 'border-gray-200 hover:border-gray-300'
+                      }`}
+                    >
+                      {/* mini preview */}
+                      <div className={`w-full h-14 rounded-lg border mb-2 ${t.preview} flex flex-col gap-1 p-2 overflow-hidden`}>
+                        <div className={`h-1.5 w-3/4 rounded-full ${t.dot}`} />
+                        <div className={`h-1.5 w-1/2 rounded-full ${t.dot} opacity-60`} />
+                        <div className={`h-1.5 w-2/3 rounded-full ${t.dot} opacity-40`} />
+                      </div>
+                      <p className={`text-xs font-medium text-center ${
+                        theme === t.id ? 'text-brand' : 'text-gray-600'
+                      }`}>{t.label}</p>
+                      {theme === t.id && (
+                        <div className="absolute top-2 right-2 w-4 h-4 bg-brand rounded-full flex items-center justify-center">
+                          <Check size={10} className="text-white" />
+                        </div>
+                      )}
+                    </button>
+                  ))}
+                </div>
               </div>
-              <p className="text-xs text-gray-400 mt-4">Dark mode and system theme coming soon.</p>
+
+              {/* Accent color */}
+              <div>
+                <h3 className="text-sm font-semibold text-gray-700 mb-3">Accent Color</h3>
+                <div className="flex flex-wrap gap-3">
+                  {[
+                    { color: '#EF4444', label: 'Red' },
+                    { color: '#3B82F6', label: 'Blue' },
+                    { color: '#8B5CF6', label: 'Purple' },
+                    { color: '#10B981', label: 'Green' },
+                    { color: '#F59E0B', label: 'Amber' },
+                    { color: '#EC4899', label: 'Pink' },
+                    { color: '#06B6D4', label: 'Cyan' },
+                    { color: '#6366F1', label: 'Indigo' },
+                  ].map(a => (
+                    <button
+                      key={a.color}
+                      onClick={() => applyAccent(a.color)}
+                      title={a.label}
+                      className={`w-9 h-9 rounded-full transition-all ${
+                        accent === a.color ? 'ring-2 ring-offset-2 ring-gray-400 scale-110' : 'hover:scale-105'
+                      }`}
+                      style={{ backgroundColor: a.color }}
+                    >
+                      {accent === a.color && <Check size={14} className="text-white mx-auto" />}
+                    </button>
+                  ))}
+                </div>
+                <p className="text-xs text-gray-400 mt-3">Accent color applies to buttons, highlights, and active states.</p>
+              </div>
+
+              {/* Grid density */}
+              <div>
+                <h3 className="text-sm font-semibold text-gray-700 mb-3">Grid Density</h3>
+                <div className="flex gap-3">
+                  {[
+                    { id: 'comfortable', label: 'Comfortable', cols: 3 },
+                    { id: 'compact',     label: 'Compact',     cols: 5 },
+                  ].map(d => {
+                    const saved = localStorage.getItem('grid_density') || 'comfortable';
+                    return (
+                      <button
+                        key={d.id}
+                        onClick={() => { localStorage.setItem('grid_density', d.id); window.dispatchEvent(new Event('grid-density-change')); }}
+                        className={`flex-1 p-3 rounded-xl border-2 transition-all ${
+                          saved === d.id ? 'border-brand bg-red-50' : 'border-gray-200 hover:border-gray-300'
+                        }`}
+                      >
+                        <div className="grid gap-0.5 mb-2" style={{ gridTemplateColumns: `repeat(${d.cols}, 1fr)` }}>
+                          {Array.from({ length: d.cols }).map((_, i) => (
+                            <div key={i} className="aspect-square bg-gray-300 rounded-sm" />
+                          ))}
+                        </div>
+                        <p className={`text-xs font-medium text-center ${
+                          saved === d.id ? 'text-brand' : 'text-gray-600'
+                        }`}>{d.label}</p>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           )}
 

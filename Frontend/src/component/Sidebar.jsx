@@ -1,4 +1,6 @@
+import { useState, useEffect } from 'react';
 import { Image, Star, Folder, Trash2, Plus, HardDrive, X, Settings } from 'lucide-react';
+import { fetchStorageStats } from '../services/userService';
 
 const Sidebar = ({ activeTab, setActiveTab, isOpen, setIsOpen, onUploadClick, onCreateAlbumClick }) => {
   const navItems = [
@@ -8,6 +10,20 @@ const Sidebar = ({ activeTab, setActiveTab, isOpen, setIsOpen, onUploadClick, on
     { id: 'trash', label: 'Trash', icon: <Trash2 size={20} /> },
     { id: 'setting', label: 'Setting', icon: <Settings size={20} /> },
   ];
+
+  const [storage, setStorage] = useState(null);
+
+  useEffect(() => {
+    fetchStorageStats().then(setStorage).catch(() => {});
+  }, []);
+
+  const fmt = (b) => {
+    if (!b) return '0 KB';
+    if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
+    if (b < 1024 ** 3)   return `${(b / 1024 ** 2).toFixed(1)} MB`;
+    return `${(b / 1024 ** 3).toFixed(2)} GB`;
+  };
+  const pct = storage ? Math.min((storage.totalBytes / storage.limitBytes) * 100, 100) : 0;
 
   return (
     <>
@@ -78,21 +94,31 @@ const Sidebar = ({ activeTab, setActiveTab, isOpen, setIsOpen, onUploadClick, on
           </nav>
         </div>
 
-        {/* Storage Meter - HIDDEN ON MOBILE AND TABLET, visible only on Desktop */}
+        {/* Storage Meter */}
+        {/* Desktop: full card */}
         <div className="hidden lg:block p-4 m-4 border border-gray-200 rounded-xl shrink-0">
           <div className="flex justify-between items-center text-sm mb-3">
             <span className="flex items-center gap-2 text-gray-600 font-medium">
               <HardDrive size={16} /> Storage
             </span>
-            <span className="font-bold text-[13px] text-gray-900">34.2 MB</span>
+            <span className="font-bold text-[13px] text-gray-900">{fmt(storage?.totalBytes)}</span>
           </div>
           <div className="w-full bg-gray-100 rounded-full h-1.5 mb-3">
-            <div className="bg-orange-500 h-1.5 rounded-full" style={{ width: '35%' }}></div>
+            <div className="bg-brand h-1.5 rounded-full transition-all" style={{ width: `${pct}%` }} />
           </div>
           <div className="flex justify-between text-[11px] text-gray-400 font-medium">
-            <span>11 media saved</span>
-            <span>3 videos</span>
+            <span>{storage?.count ?? '—'} files</span>
+            <span>{pct.toFixed(1)}% used</span>
           </div>
+        </div>
+
+        {/* Tablet (md): compact icon + mini bar */}
+        <div className="hidden md:flex lg:hidden flex-col items-center gap-1 p-3 mx-2 mb-4 border border-gray-200 rounded-xl shrink-0">
+          <HardDrive size={16} className="text-gray-500" />
+          <div className="w-full bg-gray-100 rounded-full h-1">
+            <div className="bg-brand h-1 rounded-full transition-all" style={{ width: `${pct}%` }} />
+          </div>
+          <span className="text-[10px] text-gray-400 font-medium">{pct.toFixed(0)}%</span>
         </div>
       </aside>
     </>
