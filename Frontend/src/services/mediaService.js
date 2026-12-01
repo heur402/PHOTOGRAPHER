@@ -26,15 +26,17 @@ const generateVideoThumbnail = (file) =>
     video.preload     = 'metadata';
     video.crossOrigin = 'anonymous';
     video.src         = url;
-    video.onloadeddata = () => {
-      video.currentTime = Math.min(1, video.duration * 0.1);
-    };
-    video.onseeked = () => {
+    const capture = () => {
       canvas.width  = 320;
       canvas.height = Math.round(320 * (video.videoHeight / video.videoWidth)) || 180;
       canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
       URL.revokeObjectURL(url);
       resolve(canvas.toDataURL('image/jpeg', 0.7));
+    };
+    video.onloadeddata = () => {
+      if (video.readyState >= 2) { capture(); return; }
+      video.onseeked = capture;
+      video.currentTime = 0;
     };
     video.onerror = () => { URL.revokeObjectURL(url); resolve(''); };
   });
