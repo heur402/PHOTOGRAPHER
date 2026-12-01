@@ -1,6 +1,8 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import LoginPage from './pages/LoginPage';
 import HomePage from './pages/HomePage';
+import SharedAlbumPage from './pages/SharedAlbumPage';
+import SharedMediaPage from './pages/SharedMediaPage';
 import { getUser } from './services/authService';
 
 const ProtectedRoute = ({ children }) => {
@@ -13,6 +15,8 @@ const App = () => {
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/shared/album/:token" element={<SharedAlbumPage />} />
+        <Route path="/shared/media/:token"  element={<SharedMediaPage />} />
         <Route
           path="/"
           element={

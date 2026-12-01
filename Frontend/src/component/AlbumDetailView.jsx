@@ -1,14 +1,17 @@
 import { useState, useEffect } from 'react';
-import { ArrowLeft, Plus, Play, Trash2, Check, FolderOpen } from 'lucide-react';
+import { ArrowLeft, Plus, Play, Trash2, Check, FolderOpen, Share2 } from 'lucide-react';
 import { fetchAlbumById, removeFromAlbum } from '../services/albumService';
 import { fetchMedia } from '../services/mediaService';
 import AddToAlbumModal from './AddToAlbumModal';
+import ShareModal from './ShareModal';
 
 const AlbumDetailView = ({ album, onBack, onMediaClick }) => {
   const [detail, setDetail]         = useState(null);
   const [loading, setLoading]       = useState(true);
   const [selectedIds, setSelectedIds] = useState([]);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showShare,    setShowShare]    = useState(false);
+  const [shareToken,   setShareToken]   = useState(null);
   const [allMedia, setAllMedia]     = useState([]);
 
   const load = () => {
@@ -19,7 +22,11 @@ const AlbumDetailView = ({ album, onBack, onMediaClick }) => {
       .finally(() => setLoading(false));
   };
 
-  useEffect(() => { load(); }, [album._id]);
+  useEffect(() => {
+    load();
+    // load existing share token if any
+    setShareToken(album.shareToken || null);
+  }, [album._id]);
 
   const handleRemoveSelected = async () => {
     await Promise.all(selectedIds.map(id => removeFromAlbum(album._id, id)));
@@ -65,12 +72,20 @@ const AlbumDetailView = ({ album, onBack, onMediaClick }) => {
           </h1>
           {detail?.description && <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">{detail.description}</p>}
         </div>
-        <button
-          onClick={openAddModal}
-          className="flex items-center gap-2 px-4 py-2.5 bg-brand text-white rounded-xl text-sm font-medium hover:bg-red-700 transition-colors"
-        >
-          <Plus size={16} /> Add Media
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setShowShare(true)}
+            className="flex items-center gap-2 px-4 py-2.5 bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-xl text-sm font-medium hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
+          >
+            <Share2 size={16} /> Share
+          </button>
+          <button
+            onClick={openAddModal}
+            className="flex items-center gap-2 px-4 py-2.5 bg-brand text-white rounded-xl text-sm font-medium hover:bg-red-700 transition-colors"
+          >
+            <Plus size={16} /> Add Media
+          </button>
+        </div>
       </div>
 
       {/* Selection bar */}
@@ -134,6 +149,17 @@ const AlbumDetailView = ({ album, onBack, onMediaClick }) => {
           );
         })}
       </div>
+
+      {/* Share modal */}
+      {showShare && (
+        <ShareModal
+          type="album"
+          id={album._id}
+          existingToken={shareToken}
+          onClose={() => setShowShare(false)}
+          onTokenChange={setShareToken}
+        />
+      )}
 
       {/* Add to album modal */}
       {showAddModal && (

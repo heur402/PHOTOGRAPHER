@@ -27,10 +27,11 @@ const safeMap = (m) => ({
   mimetype:     m.mimetype,
   size:         m.size,
   type:         m.type,
-  data:         m.data,         // base64 for images, '' for videos
-  gridfsId:     m.gridfsId,     // null for images
+  data:         m.data,
+  gridfsId:     m.gridfsId,
   isFavorite:   m.isFavorite,
   inTrash:      m.inTrash,
+  shareToken:   m.shareToken || null,
   createdAt:    m.createdAt,
 });
 

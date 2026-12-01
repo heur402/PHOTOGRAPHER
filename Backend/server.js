@@ -6,6 +6,7 @@ const authRoutes = require('./routes/authRoutes');
 const userRoutes  = require('./routes/userRoutes');
 const mediaRoutes = require('./routes/mediaRoutes');
 const albumRoutes = require('./routes/albumRoutes');
+const shareRoutes = require('./routes/shareRoutes');
 
 connectDB();
 
@@ -20,6 +21,7 @@ app.use('/api/auth',  authRoutes);
 app.use('/api/user',  userRoutes);
 app.use('/api/media', mediaRoutes);
 app.use('/api/albums', albumRoutes);
+app.use('/api/share',  shareRoutes);
 
 // Health check
 app.get('/', (req, res) => res.json({ message: 'Photographer API running' }));

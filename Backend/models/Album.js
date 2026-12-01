@@ -7,6 +7,8 @@ const albumSchema = new mongoose.Schema(
     coverImage:  { type: String, default: '' }, // base64 of first media item
     mediaItems:  [{ type: mongoose.Schema.Types.ObjectId, ref: 'Media' }],
     createdBy:   { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    shareToken:  { type: String, default: null },
+    expiresAt:   { type: Date,   default: null },
   },
   { timestamps: true }
 );

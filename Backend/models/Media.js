@@ -11,6 +11,8 @@ const mediaSchema = new mongoose.Schema(
     uploadedBy:   { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     isFavorite:   { type: Boolean, default: false },
     inTrash:      { type: Boolean, default: false },
+    shareToken:   { type: String,  default: null },
+    expiresAt:    { type: Date,    default: null },
   },
   { timestamps: true }
 );

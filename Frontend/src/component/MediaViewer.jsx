@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { X, Star, Download, Trash2, ChevronLeft, ChevronRight, Image as ImageIcon, Calendar, HardDrive, Info } from 'lucide-react';
+import { X, Star, Download, Trash2, ChevronLeft, ChevronRight, Image as ImageIcon, Calendar, HardDrive, Info, Share2 } from 'lucide-react';
 import { toggleFavorite, moveToTrash, getVideoStreamUrl } from '../services/mediaService';
+import ShareModal from './ShareModal';
 
 const formatSize = (bytes) => {
   if (!bytes) return '—';
@@ -18,6 +19,7 @@ const formatDate = (iso) => {
 
 const MediaViewer = ({ isOpen, onClose, media, onNext, onPrev, onMediaUpdated }) => {
   const [showDetails, setShowDetails] = useState(false);
+  const [showShare,   setShowShare]   = useState(false);
 
   if (!isOpen || !media) return null;
 
@@ -106,6 +108,9 @@ const MediaViewer = ({ isOpen, onClose, media, onNext, onPrev, onMediaUpdated })
           <div className="flex items-center gap-1 shrink-0">
             <button onClick={handleFavorite} className="p-2 hover:bg-white/10 rounded-full transition-colors">
               <Star size={20} className={media.isFavorite ? 'text-yellow-400 fill-yellow-400' : 'text-white'} />
+            </button>
+            <button onClick={() => setShowShare(true)} className="p-2 hover:bg-white/10 rounded-full transition-colors text-white">
+              <Share2 size={20} />
             </button>
             <button onClick={handleDownload} className="p-2 hover:bg-white/10 rounded-full transition-colors text-white">
               <Download size={20} />
@@ -263,6 +268,16 @@ const MediaViewer = ({ isOpen, onClose, media, onNext, onPrev, onMediaUpdated })
             </div>
           </div>
         </div>
+      )}
+
+      {/* Share modal */}
+      {showShare && (
+        <ShareModal
+          type="media"
+          id={media._id}
+          existingToken={media.shareToken || null}
+          onClose={() => setShowShare(false)}
+        />
       )}
 
     </div>
