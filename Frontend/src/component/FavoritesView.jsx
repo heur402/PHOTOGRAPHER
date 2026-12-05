@@ -100,19 +100,20 @@ const FavoritesView = ({ onMediaClick, refreshKey, selectedIds, setSelectedIds }
                   <div
                     key={item._id}
                     onClick={() => onMediaClick?.(item, media)}
-                    className={`group relative aspect-square rounded-xl overflow-hidden cursor-pointer bg-gray-200 transition-all ${
+                    className={`group relative aspect-square rounded-xl overflow-hidden cursor-pointer bg-gray-200 dark:bg-gray-800 transition-all ${
                       isSelected ? 'ring-4 ring-brand ring-offset-2' : ''
                     }`}
                   >
-                    <img
-                      src={item.data}
-                      alt={item.originalName}
-                      className={`w-full h-full object-cover transition-transform duration-300 ${isSelected ? 'scale-105' : 'group-hover:scale-105'}`}
-                    />
-                    {item.type === 'video' && !item.data && (
-                      <div className="absolute inset-0 bg-gray-900 flex items-center justify-center">
-                        <Play size={32} className="text-white opacity-80" />
-                      </div>
+                    {item.type === 'video' ? (
+                      item.thumbnail ? (
+                        <img src={item.thumbnail} alt={item.originalName} className={`w-full h-full object-cover transition-transform duration-300 ${isSelected ? 'scale-105' : 'group-hover:scale-105'}`} />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center bg-gray-900">
+                          <Play size={32} className="text-white opacity-60" />
+                        </div>
+                      )
+                    ) : (
+                      <img src={item.data} alt={item.originalName} className={`w-full h-full object-cover transition-transform duration-300 ${isSelected ? 'scale-105' : 'group-hover:scale-105'}`} />
                     )}
                     {isSelected && <div className="absolute inset-0 bg-black/20" />}
 
@@ -130,6 +131,13 @@ const FavoritesView = ({ onMediaClick, refreshKey, selectedIds, setSelectedIds }
                     {item.type === 'video' && (
                       <div className="absolute bottom-2 left-2 bg-black/60 text-white px-2 py-1 rounded text-xs flex items-center gap-1">
                         <Play size={10} className="fill-white" /> Video
+                      </div>
+                    )}
+                    {item.type === 'video' && item.thumbnail && (
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <div className="w-10 h-10 bg-black/50 rounded-full flex items-center justify-center">
+                          <Play size={18} className="text-white fill-white ml-0.5" />
+                        </div>
                       </div>
                     )}
                   </div>

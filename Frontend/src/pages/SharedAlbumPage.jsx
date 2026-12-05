@@ -104,6 +104,23 @@ export default function SharedAlbumPage() {
                     <Video size={32} className="text-gray-400" />
                   </div>
                 )}
+                {item.type === 'video' && (item.thumbnail
+                  ? <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="w-10 h-10 bg-black/50 rounded-full flex items-center justify-center">
+                        <ChevronRight size={0} className="hidden" />
+                        <svg viewBox="0 0 24 24" className="w-5 h-5 text-white fill-white ml-0.5"><polygon points="5,3 19,12 5,21" /></svg>
+                      </div>
+                    </div>
+                  : null
+                )}
+                {item.type === 'video' && item.thumbnail && (
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <div className="w-10 h-10 bg-black/50 rounded-full flex items-center justify-center">
+                      <Download size={0} className="hidden" />
+                      <svg viewBox="0 0 24 24" className="w-5 h-5 fill-white ml-0.5"><polygon points="5,3 19,12 5,21" /></svg>
+                    </div>
+                  </div>
+                )}
                 {/* Hover overlay */}
                 <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all flex items-end justify-end p-2 opacity-0 group-hover:opacity-100">
                   <button

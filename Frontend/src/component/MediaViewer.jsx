@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, Star, Download, Trash2, ChevronLeft, ChevronRight, Image as ImageIcon, Calendar, HardDrive, Info, Share2 } from 'lucide-react';
+import { X, Star, Download, Trash2, ChevronLeft, ChevronRight, Image as ImageIcon, Calendar, HardDrive, Info, Share2, Play } from 'lucide-react';
 import { toggleFavorite, moveToTrash, getVideoStreamUrl } from '../services/mediaService';
 import ShareModal from './ShareModal';
 
@@ -179,9 +179,13 @@ const MediaViewer = ({ isOpen, onClose, media, onNext, onPrev, onMediaUpdated })
         </div>
         <div className="w-full h-40 bg-gray-100 overflow-hidden shrink-0">
           {media.type === 'video' ? (
-            <div className="w-full h-full flex items-center justify-center bg-gray-900">
-              <span className="text-white text-xs font-medium px-3 py-1 bg-white/20 rounded-full">Video</span>
-            </div>
+            media.thumbnail ? (
+              <img src={media.thumbnail} alt={media.originalName} className="w-full h-full object-cover" />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center bg-gray-900">
+                <Play size={28} className="text-white opacity-60" />
+              </div>
+            )
           ) : (
             <img src={media.data} alt={media.originalName} className="w-full h-full object-cover" />
           )}
@@ -208,9 +212,13 @@ const MediaViewer = ({ isOpen, onClose, media, onNext, onPrev, onMediaUpdated })
             {/* Thumbnail */}
             <div className="mx-4 mb-3 rounded-xl overflow-hidden h-40 bg-gray-100 shrink-0">
               {media.type === 'video' ? (
-                <div className="w-full h-full flex items-center justify-center bg-gray-900">
-                  <span className="text-white text-xs font-medium px-3 py-1 bg-white/20 rounded-full">Video</span>
-                </div>
+                media.thumbnail ? (
+                  <img src={media.thumbnail} alt={media.originalName} className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-gray-900">
+                    <Play size={28} className="text-white opacity-60" />
+                  </div>
+                )
               ) : (
                 <img src={media.data} alt={media.originalName} className="w-full h-full object-cover" />
               )}

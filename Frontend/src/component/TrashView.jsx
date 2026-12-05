@@ -73,7 +73,24 @@ const TrashView = ({ onMediaClick, refreshKey }) => {
         {items.map(item => (
           <div key={item._id} className="bg-white dark:bg-gray-900 border border-gray-100 dark:border-gray-800 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow">
             <div className="relative aspect-square cursor-pointer" onClick={() => onMediaClick?.(item)}>
-              <img src={item.data || item.url} alt={item.originalName} className="w-full h-full object-cover" />
+              {item.type === 'video' ? (
+                item.thumbnail ? (
+                  <img src={item.thumbnail} alt={item.originalName} className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-gray-900">
+                    <Play size={32} className="text-white opacity-60" />
+                  </div>
+                )
+              ) : (
+                <img src={item.data} alt={item.originalName} className="w-full h-full object-cover" />
+              )}
+              {item.type === 'video' && item.thumbnail && (
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="w-10 h-10 bg-black/50 rounded-full flex items-center justify-center">
+                    <Play size={18} className="text-white fill-white ml-0.5" />
+                  </div>
+                </div>
+              )}
               {item.type === 'video' && (
                 <div className="absolute bottom-2 left-2 bg-black/70 text-white px-2 py-0.5 rounded text-xs flex items-center gap-1">
                   <Play size={10} className="fill-white" /> Video

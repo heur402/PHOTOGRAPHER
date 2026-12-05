@@ -16,29 +16,29 @@ const handle = async (res) => {
   return data;
 };
 
-// Generate a thumbnail base64 from a video File object
+// Generate a thumbnail base64 from a video File object (first frame)
 const generateVideoThumbnail = (file) =>
   new Promise((resolve) => {
     const url    = URL.createObjectURL(file);
     const video  = document.createElement('video');
     const canvas = document.createElement('canvas');
-    video.muted       = true;
-    video.preload     = 'metadata';
-    video.crossOrigin = 'anonymous';
-    video.src         = url;
+    video.muted   = true;
+    video.preload = 'auto';
+    video.src     = url;
+
     const capture = () => {
       canvas.width  = 320;
-      canvas.height = Math.round(320 * (video.videoHeight / video.videoWidth)) || 180;
+      canvas.height = video.videoHeight
+        ? Math.round(320 * (video.videoHeight / video.videoWidth))
+        : 180;
       canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
       URL.revokeObjectURL(url);
-      resolve(canvas.toDataURL('image/jpeg', 0.7));
+      resolve(canvas.toDataURL('image/jpeg', 0.8));
     };
-    video.onloadeddata = () => {
-      if (video.readyState >= 2) { capture(); return; }
-      video.onseeked = capture;
-      video.currentTime = 0;
-    };
-    video.onerror = () => { URL.revokeObjectURL(url); resolve(''); };
+
+    video.onseeked    = capture;
+    video.onloadedmetadata = () => { video.currentTime = 0.001; };
+    video.onerror     = () => { URL.revokeObjectURL(url); resolve(''); };
   });
 
 // Upload multiple files with per-file onProgress(id, percent) callback
