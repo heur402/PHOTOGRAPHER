@@ -113,6 +113,7 @@ const HomePage = () => {
             refreshKey={albumRefreshKey}
             onCreateAlbumClick={() => setIsCreateAlbumModalOpen(true)}
             onAlbumClick={setSelectedAlbum}
+            searchQuery={searchQuery}
           />
         );
       case 'favorites':

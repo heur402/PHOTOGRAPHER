@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Plus, Trash2, FolderOpen } from 'lucide-react';
 import { fetchAlbums, deleteAlbum } from '../services/albumService';
 
-const AlbumsView = ({ onCreateAlbumClick, onAlbumClick, refreshKey }) => {
+const AlbumsView = ({ onCreateAlbumClick, onAlbumClick, refreshKey, searchQuery = '' }) => {
   const [albums, setAlbums] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -23,6 +23,15 @@ const AlbumsView = ({ onCreateAlbumClick, onAlbumClick, refreshKey }) => {
     load();
   };
 
+  const filtered = albums.filter(a => {
+    if (!searchQuery.trim()) return true;
+    const q = searchQuery.toLowerCase().trim();
+    const name = (a.name || '').toLowerCase();
+    const desc = (a.description || '').toLowerCase();
+    if (name.includes(q) || desc.includes(q)) return true;
+    return q.split(/\s+/).filter(Boolean).every(t => name.includes(t) || desc.includes(t));
+  });
+
   if (loading) return (
     <div className="flex items-center justify-center h-64">
       <div className="w-8 h-8 border-4 border-brand border-t-transparent rounded-full animate-spin" />
@@ -34,7 +43,7 @@ const AlbumsView = ({ onCreateAlbumClick, onAlbumClick, refreshKey }) => {
       <div className="mb-6">
         <h1 className="text-2xl md:text-3xl font-semibold text-gray-900 dark:text-white flex items-center gap-3">
           Albums
-          <span className="bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 text-sm py-0.5 px-2.5 rounded-full font-medium">{albums.length}</span>
+          <span className="bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 text-sm py-0.5 px-2.5 rounded-full font-medium">{filtered.length}</span>
         </h1>
         <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">Group your photos into beautiful stories</p>
       </div>
@@ -53,7 +62,7 @@ const AlbumsView = ({ onCreateAlbumClick, onAlbumClick, refreshKey }) => {
         </button>
 
         {/* Album cards */}
-        {albums.map(album => (
+        {filtered.map(album => (
           <div
             key={album._id}
             onClick={() => onAlbumClick(album)}
@@ -85,11 +94,20 @@ const AlbumsView = ({ onCreateAlbumClick, onAlbumClick, refreshKey }) => {
         ))}
 
         {/* Empty state when no albums */}
-        {albums.length === 0 && (
+        {filtered.length === 0 && (
           <div className="col-span-full flex flex-col items-center justify-center py-16 text-center">
             <FolderOpen size={40} className="text-gray-300 mb-3" />
-            <p className="text-gray-600 dark:text-gray-400 font-medium">No albums yet</p>
-            <p className="text-gray-400 dark:text-gray-500 text-sm mt-1">Create your first album to organize your media</p>
+            {searchQuery ? (
+              <>
+                <p className="text-gray-600 dark:text-gray-400 font-medium">No results for "{searchQuery}"</p>
+                <p className="text-gray-400 dark:text-gray-500 text-sm mt-1">Try a different album name or description</p>
+              </>
+            ) : (
+              <>
+                <p className="text-gray-600 dark:text-gray-400 font-medium">No albums yet</p>
+                <p className="text-gray-400 dark:text-gray-500 text-sm mt-1">Create your first album to organize your media</p>
+              </>
+            )}
           </div>
         )}
       </div>

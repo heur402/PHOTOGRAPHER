@@ -26,8 +26,8 @@ const getAlbums = async (req, res) => {
         const count = album.mediaItems.length;
         let coverImage = '';
         if (count > 0) {
-          const first = await Media.findById(album.mediaItems[0]).select('data');
-          coverImage = first?.data || '';
+          const first = await Media.findById(album.mediaItems[0]).select('data thumbnail type');
+          coverImage = first?.data || first?.thumbnail || '';
         }
         return {
           _id:         album._id,
@@ -67,6 +67,23 @@ const getAlbumById = async (req, res) => {
     });
   } catch (err) {
     console.error('getAlbumById error:', err.message);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
+// PUT /api/albums/:id  — rename / update description
+const updateAlbum = async (req, res) => {
+  try {
+    const { name, description } = req.body;
+    const album = await Album.findOneAndUpdate(
+      { _id: req.params.id, createdBy: req.user._id },
+      { ...(name && { name }), ...(description !== undefined && { description }) },
+      { new: true }
+    );
+    if (!album) return res.status(404).json({ message: 'Album not found' });
+    res.json({ _id: album._id, name: album.name, description: album.description });
+  } catch (err) {
+    console.error('updateAlbum error:', err.message);
     res.status(500).json({ message: 'Server error' });
   }
 };
@@ -121,4 +138,4 @@ const deleteAlbum = async (req, res) => {
   }
 };
 
-module.exports = { createAlbum, getAlbums, getAlbumById, addMediaToAlbum, removeMediaFromAlbum, deleteAlbum };
+module.exports = { createAlbum, getAlbums, getAlbumById, addMediaToAlbum, removeMediaFromAlbum, deleteAlbum, updateAlbum };
