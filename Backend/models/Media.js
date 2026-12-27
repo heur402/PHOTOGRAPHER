@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const mediaSchema = new mongoose.Schema(
   {
     originalName: { type: String, required: true },
+    description:  { type: String, default: '' },
     mimetype:     { type: String, required: true },
     size:         { type: Number, required: true },
     type:         { type: String, enum: ['image', 'video'], required: true },

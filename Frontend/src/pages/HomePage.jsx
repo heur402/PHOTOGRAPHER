@@ -23,6 +23,7 @@ const HomePage = () => {
   const [selectedAlbum, setSelectedAlbum]                   = useState(null);
   const [mediaRefreshKey, setMediaRefreshKey]               = useState(0);
   const [albumRefreshKey, setAlbumRefreshKey]               = useState(0);
+  const [searchQuery, setSearchQuery]                       = useState('');
 
   // Global selection — lifted here so SelectionActionBar renders at root (never clipped by overflow)
   const [selectedIds, setSelectedIds]     = useState([]);
@@ -79,6 +80,7 @@ const HomePage = () => {
     setActiveTab(tab);
     setSelectedAlbum(null);
     clearSelection();
+    setSearchQuery('');
   };
 
   const renderContent = () => {
@@ -102,6 +104,7 @@ const HomePage = () => {
             onMediaClick={handleMediaClick}
             selectedIds={selectedIds}
             setSelectedIds={setSelectedIds}
+            searchQuery={searchQuery}
           />
         );
       case 'albums':
@@ -119,6 +122,7 @@ const HomePage = () => {
             onMediaClick={handleMediaClick}
             selectedIds={selectedIds}
             setSelectedIds={setSelectedIds}
+            searchQuery={searchQuery}
           />
         );
       case 'trash':
@@ -143,6 +147,8 @@ const HomePage = () => {
       <TopBar
         onUploadClick={() => setIsUploadModalOpen(true)}
         onMenuClick={() => setIsSidebarOpen(true)}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
       />
 
       <Sidebar

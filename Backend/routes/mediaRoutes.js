@@ -5,7 +5,7 @@ const { protect } = require('../middleware/authMiddleware');
 const {
   uploadMedia, getMedia, getMediaById, streamMedia,
   toggleFavorite, moveToTrash, restoreMedia,
-  getTrash, getFavorites, deleteMedia, clearTrash,
+  getTrash, getFavorites, deleteMedia, clearTrash, updateDescription,
 } = require('../controllers/mediaController');
 
 // Memory storage — no disk, 50MB limit to support larger videos
@@ -31,6 +31,7 @@ router.get('/',                 protect, getMedia);
 router.get('/:id/stream',       streamMedia); // auth handled inside via ?token= query param
 router.get('/:id',              protect, getMediaById);
 router.put('/:id/favorite',     protect, toggleFavorite);
+router.put('/:id/description',  protect, updateDescription);
 router.put('/:id/trash',        protect, moveToTrash);
 router.put('/:id/restore',      protect, restoreMedia);
 router.delete('/:id',           protect, deleteMedia);

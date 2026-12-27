@@ -3,7 +3,7 @@ import { Search, Sparkles, Upload, LogOut, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { getUser, logout } from '../services/authService';
 
-const TopBar = ({ onUploadClick, onMenuClick }) => {
+const TopBar = ({ onUploadClick, onMenuClick, searchQuery, onSearchChange }) => {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
   const navigate = useNavigate();
@@ -28,10 +28,12 @@ const TopBar = ({ onUploadClick, onMenuClick }) => {
             type="text"
             placeholder="Search..."
             autoFocus
+            value={searchQuery}
+            onChange={e => onSearchChange(e.target.value)}
             className="w-full bg-transparent border-none outline-none px-3 text-[14px] text-gray-700 dark:text-gray-200 placeholder-gray-500"
           />
           <button
-            onClick={() => setIsMobileSearchOpen(false)}
+            onClick={() => { setIsMobileSearchOpen(false); onSearchChange(''); }}
             className="p-2 text-gray-500 hover:bg-gray-100 rounded-full shrink-0"
           >
             <X size={20} />
@@ -66,12 +68,19 @@ const TopBar = ({ onUploadClick, onMenuClick }) => {
       <div className="hidden md:flex flex-1 max-w-[700px] items-center bg-[#F3F4F6] dark:bg-gray-800 rounded-full px-4 py-2.5 mx-8">
         <Search size={18} className="text-gray-500 ml-1" />
         <input 
-          type="text" 
-          placeholder="Search photos, videos, or albums..." 
+          type="text"
+          value={searchQuery}
+          onChange={e => onSearchChange(e.target.value)}
+          placeholder="Search by name or description..." 
           className="w-full bg-transparent border-none outline-none px-3 text-[14px] text-gray-700 dark:text-gray-200 placeholder-gray-500"
         />
+        {searchQuery && (
+          <button onClick={() => onSearchChange('')} className="text-gray-400 hover:text-gray-600 shrink-0">
+            <X size={15} />
+          </button>
+        )}
         <div className="flex items-center gap-1.5 text-[13px] text-gray-500 cursor-pointer hover:text-gray-800 transition-colors border-l border-gray-300 pl-3 whitespace-nowrap">
-          AI-Powered Search <Sparkles size={14} />
+          Smart Search <Sparkles size={14} />
         </div>
       </div>
 

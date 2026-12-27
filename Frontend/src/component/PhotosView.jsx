@@ -2,6 +2,18 @@ import { useState, useEffect, useCallback } from 'react';
 import { Play, Image as ImageIcon, Video, Star, Check } from 'lucide-react';
 import { fetchMedia } from '../services/mediaService';
 
+const smartMatch = (item, query) => {
+  if (!query.trim()) return true;
+  const q = query.toLowerCase().trim();
+  const name = (item.originalName || '').toLowerCase().replace(/[_\-.]/g, ' ');
+  const desc = (item.description || '').toLowerCase();
+  // Exact substring match first
+  if (name.includes(q) || desc.includes(q)) return true;
+  // Token-based: every word in query must appear somewhere
+  const tokens = q.split(/\s+/).filter(Boolean);
+  return tokens.every(t => name.includes(t) || desc.includes(t));
+};
+
 const groupByDate = (items) => {
   const map = {};
   items.forEach(item => {
@@ -19,7 +31,7 @@ const groupByDate = (items) => {
   return Object.entries(map).map(([date, items]) => ({ date, items }));
 };
 
-const PhotosView = ({ onMediaClick, refreshKey, selectedIds, setSelectedIds }) => {
+const PhotosView = ({ onMediaClick, refreshKey, selectedIds, setSelectedIds, searchQuery = '' }) => {
   const [media, setMedia]               = useState([]);
   const [loading, setLoading]           = useState(true);
   const [activeFilter, setActiveFilter] = useState('All');
@@ -35,9 +47,9 @@ const PhotosView = ({ onMediaClick, refreshKey, selectedIds, setSelectedIds }) =
   useEffect(() => { load(); }, [load, refreshKey]);
 
   const filtered = media.filter(m => {
-    if (activeFilter === 'Photos') return m.type === 'image';
-    if (activeFilter === 'Videos') return m.type === 'video';
-    return true;
+    if (activeFilter === 'Photos') return m.type === 'image' && smartMatch(m, searchQuery);
+    if (activeFilter === 'Videos') return m.type === 'video' && smartMatch(m, searchQuery);
+    return smartMatch(m, searchQuery);
   });
 
   const groups = groupByDate(filtered);
@@ -95,8 +107,17 @@ const PhotosView = ({ onMediaClick, refreshKey, selectedIds, setSelectedIds }) =
           <div className="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mb-4">
             <ImageIcon size={28} className="text-gray-400" />
           </div>
-          <p className="text-gray-700 dark:text-gray-300 font-medium">No media yet</p>
-          <p className="text-gray-400 dark:text-gray-500 text-sm mt-1">Upload your first photo or video to get started</p>
+          {searchQuery ? (
+            <>
+              <p className="text-gray-700 dark:text-gray-300 font-medium">No results for "{searchQuery}"</p>
+              <p className="text-gray-400 dark:text-gray-500 text-sm mt-1">Try a different name or description</p>
+            </>
+          ) : (
+            <>
+              <p className="text-gray-700 dark:text-gray-300 font-medium">No media yet</p>
+              <p className="text-gray-400 dark:text-gray-500 text-sm mt-1">Upload your first photo or video to get started</p>
+            </>
+          )}
         </div>
       )}
 

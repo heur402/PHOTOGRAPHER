@@ -2,6 +2,16 @@ import { useState, useEffect, useCallback } from 'react';
 import { Star, Play, Check } from 'lucide-react';
 import { fetchFavorites } from '../services/mediaService';
 
+const smartMatch = (item, query) => {
+  if (!query.trim()) return true;
+  const q = query.toLowerCase().trim();
+  const name = (item.originalName || '').toLowerCase().replace(/[_\-.]/g, ' ');
+  const desc = (item.description || '').toLowerCase();
+  if (name.includes(q) || desc.includes(q)) return true;
+  const tokens = q.split(/\s+/).filter(Boolean);
+  return tokens.every(t => name.includes(t) || desc.includes(t));
+};
+
 const groupByDate = (items) => {
   const map = {};
   items.forEach(item => {
@@ -19,7 +29,7 @@ const groupByDate = (items) => {
   return Object.entries(map).map(([date, items]) => ({ date, items }));
 };
 
-const FavoritesView = ({ onMediaClick, refreshKey, selectedIds, setSelectedIds }) => {
+const FavoritesView = ({ onMediaClick, refreshKey, selectedIds, setSelectedIds, searchQuery = '' }) => {
   const [media, setMedia]     = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -33,7 +43,8 @@ const FavoritesView = ({ onMediaClick, refreshKey, selectedIds, setSelectedIds }
 
   useEffect(() => { load(); }, [load, refreshKey]);
 
-  const groups = groupByDate(media);
+  const filtered = media.filter(m => smartMatch(m, searchQuery));
+  const groups = groupByDate(filtered);
 
   const toggleSelection = (e, id) => {
     e.stopPropagation();
@@ -59,7 +70,7 @@ const FavoritesView = ({ onMediaClick, refreshKey, selectedIds, setSelectedIds }
       <div className="mb-6">
         <h1 className="text-2xl md:text-3xl font-semibold text-gray-900 flex items-center gap-3">
           Favorites
-          <span className="bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 text-sm py-0.5 px-2.5 rounded-full font-medium">{media.length}</span>
+          <span className="bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400 text-sm py-0.5 px-2.5 rounded-full font-medium">{filtered.length}</span>
         </h1>
         <p className="text-gray-500 dark:text-gray-400 text-sm mt-1">Your starred photos and videos for quick access</p>
       </div>
@@ -69,8 +80,17 @@ const FavoritesView = ({ onMediaClick, refreshKey, selectedIds, setSelectedIds }
           <div className="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mb-4">
             <Star size={28} className="text-gray-300" />
           </div>
-          <p className="text-gray-700 dark:text-gray-300 font-medium">No favorites yet</p>
-          <p className="text-gray-400 dark:text-gray-500 text-sm mt-1">Star photos or videos to find them here quickly</p>
+          {searchQuery ? (
+            <>
+              <p className="text-gray-700 dark:text-gray-300 font-medium">No results for "{searchQuery}"</p>
+              <p className="text-gray-400 dark:text-gray-500 text-sm mt-1">Try a different name or description</p>
+            </>
+          ) : (
+            <>
+              <p className="text-gray-700 dark:text-gray-300 font-medium">No favorites yet</p>
+              <p className="text-gray-400 dark:text-gray-500 text-sm mt-1">Star photos or videos to find them here quickly</p>
+            </>
+          )}
         </div>
       )}
 
@@ -99,7 +119,7 @@ const FavoritesView = ({ onMediaClick, refreshKey, selectedIds, setSelectedIds }
                 return (
                   <div
                     key={item._id}
-                    onClick={() => onMediaClick?.(item, media)}
+                    onClick={() => onMediaClick?.(item, filtered)}
                     className={`group relative aspect-square rounded-xl overflow-hidden cursor-pointer bg-gray-200 dark:bg-gray-800 transition-all ${
                       isSelected ? 'ring-4 ring-brand ring-offset-2' : ''
                     }`}

@@ -24,6 +24,7 @@ const deleteFromGridFS = (id) => {
 const safeMap = (m) => ({
   _id:          m._id,
   originalName: m.originalName,
+  description:  m.description || '',
   mimetype:     m.mimetype,
   size:         m.size,
   type:         m.type,
@@ -52,6 +53,7 @@ const uploadMedia = async (req, res) => {
           const gridfsId = await uploadToGridFS(file.buffer, file.originalname, file.mimetype);
           return Media.create({
             originalName: file.originalname,
+            description:  req.body.description || '',
             mimetype:     file.mimetype,
             size:         file.size,
             type:         'video',
@@ -65,6 +67,7 @@ const uploadMedia = async (req, res) => {
           const base64 = `data:${file.mimetype};base64,${file.buffer.toString('base64')}`;
           return Media.create({
             originalName: file.originalname,
+            description:  req.body.description || '',
             mimetype:     file.mimetype,
             size:         file.size,
             type:         'image',
@@ -232,6 +235,22 @@ const getFavorites = async (req, res) => {
   }
 };
 
+// ── PUT /api/media/:id/description ───────────────────────────────────────────
+const updateDescription = async (req, res) => {
+  try {
+    const media = await Media.findOneAndUpdate(
+      { _id: req.params.id, uploadedBy: req.user._id },
+      { description: (req.body.description || '').trim() },
+      { new: true }
+    );
+    if (!media) return res.status(404).json({ message: 'Not found' });
+    res.json({ _id: media._id, description: media.description });
+  } catch (err) {
+    console.error('updateDescription error:', err.message);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
 // ── DELETE /api/media/:id ─────────────────────────────────────────────────────
 const deleteMedia = async (req, res) => {
   try {
@@ -261,5 +280,5 @@ const clearTrash = async (req, res) => {
 module.exports = {
   uploadMedia, getMedia, getMediaById, streamMedia,
   toggleFavorite, moveToTrash, restoreMedia,
-  getTrash, getFavorites, deleteMedia, clearTrash,
+  getTrash, getFavorites, deleteMedia, clearTrash, updateDescription,
 };

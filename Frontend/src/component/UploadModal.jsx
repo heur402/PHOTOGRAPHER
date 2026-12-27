@@ -9,6 +9,7 @@ const formatSize = (bytes) => {
 
 const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
   const [files, setFiles]           = useState([]);
+  const [description, setDescription] = useState('');
   const [isDragging, setIsDragging] = useState(false);
   const [uploading, setUploading]   = useState(false);
   const inputRef = useRef(null);
@@ -34,10 +35,10 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
     setUploading(true);
     setFiles(prev => prev.map(f => ({ ...f, status: 'uploading', progress: 0 })));
     try {
-      await uploadFiles(files, (id, percent) => updateFile(id, { progress: percent }));
+      await uploadFiles(files, (id, percent) => updateFile(id, { progress: percent }), description);
       setFiles(prev => prev.map(f => ({ ...f, status: 'done', progress: 100 })));
       onUploadSuccess?.();
-      setTimeout(() => { setFiles([]); onClose(); }, 1200);
+      setTimeout(() => { setFiles([]); setDescription(''); onClose(); }, 1200);
     } catch (err) {
       setFiles(prev => prev.map(f =>
         f.status === 'uploading' ? { ...f, status: 'error', error: err.message } : f
@@ -47,7 +48,7 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
     }
   };
 
-  const handleClose = () => { if (uploading) return; setFiles([]); onClose(); };
+  const handleClose = () => { if (uploading) return; setFiles([]); setDescription(''); onClose(); };
 
   if (!isOpen) return null;
 
@@ -100,6 +101,19 @@ const UploadModal = ({ isOpen, onClose, onUploadSuccess }) => {
               <span className="text-brand font-medium underline">Browse</span>
             </p>
             <p className="text-xs text-gray-400 dark:text-gray-500">PNG, JPG, WEBP, GIF, MP4, MOV — up to 50MB each</p>
+          </div>
+
+          {/* Description */}
+          <div>
+            <label className="block text-xs font-medium text-gray-600 dark:text-gray-400 mb-1">Description <span className="text-gray-400 font-normal">(optional — helps with search)</span></label>
+            <input
+              type="text"
+              value={description}
+              onChange={e => setDescription(e.target.value)}
+              disabled={uploading}
+              placeholder="e.g. Beach sunset, family trip 2024..."
+              className="w-full px-3 py-2 rounded-lg bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 text-sm text-gray-800 dark:text-gray-200 placeholder-gray-400 outline-none focus:ring-2 focus:ring-brand disabled:opacity-40"
+            />
           </div>
 
           {/* File List */}

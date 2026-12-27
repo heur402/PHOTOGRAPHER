@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { X, Star, Download, Trash2, ChevronLeft, ChevronRight, Image as ImageIcon, Calendar, HardDrive, Info, Share2, Play } from 'lucide-react';
-import { toggleFavorite, moveToTrash, getVideoStreamUrl } from '../services/mediaService';
+import { X, Star, Download, Trash2, ChevronLeft, ChevronRight, Image as ImageIcon, Calendar, HardDrive, Info, Share2, Play, Pencil, Check } from 'lucide-react';
+import { toggleFavorite, moveToTrash, getVideoStreamUrl, updateDescription } from '../services/mediaService';
 import ShareModal from './ShareModal';
 
 const formatSize = (bytes) => {
@@ -20,6 +20,8 @@ const formatDate = (iso) => {
 const MediaViewer = ({ isOpen, onClose, media, onNext, onPrev, onMediaUpdated }) => {
   const [showDetails, setShowDetails] = useState(false);
   const [showShare,   setShowShare]   = useState(false);
+  const [editingDesc, setEditingDesc] = useState(false);
+  const [descValue,   setDescValue]   = useState('');
 
   if (!isOpen || !media) return null;
 
@@ -41,12 +43,44 @@ const MediaViewer = ({ isOpen, onClose, media, onNext, onPrev, onMediaUpdated })
     a.click();
   };
 
+  const handleSaveDesc = async () => {
+    await updateDescription(media._id, descValue);
+    setEditingDesc(false);
+    onMediaUpdated?.();
+  };
+
   // Shared details content used in both sidebar and bottom sheet
   const DetailsContent = () => (
     <div className="p-5 space-y-5 overflow-y-auto flex-1">
       <div>
         <p className="text-xs text-gray-400 mb-1">File name</p>
         <p className="text-sm text-gray-900 break-all">{media.originalName}</p>
+      </div>
+      <div>
+        <div className="flex items-center justify-between mb-1">
+          <p className="text-xs text-gray-400">Description</p>
+          {!editingDesc && (
+            <button onClick={() => { setDescValue(media.description || ''); setEditingDesc(true); }} className="text-gray-400 hover:text-gray-600">
+              <Pencil size={13} />
+            </button>
+          )}
+        </div>
+        {editingDesc ? (
+          <div className="flex gap-1">
+            <input
+              autoFocus
+              value={descValue}
+              onChange={e => setDescValue(e.target.value)}
+              onKeyDown={e => { if (e.key === 'Enter') handleSaveDesc(); if (e.key === 'Escape') setEditingDesc(false); }}
+              className="flex-1 text-sm border border-gray-200 rounded-lg px-2 py-1 outline-none focus:ring-2 focus:ring-brand"
+              placeholder="Add a description..."
+            />
+            <button onClick={handleSaveDesc} className="p-1.5 bg-brand text-white rounded-lg hover:opacity-90"><Check size={13} /></button>
+            <button onClick={() => setEditingDesc(false)} className="p-1.5 text-gray-400 hover:text-gray-600"><X size={13} /></button>
+          </div>
+        ) : (
+          <p className="text-sm text-gray-900">{media.description || <span className="text-gray-400 italic">No description</span>}</p>
+        )}
       </div>
       <div className="flex gap-3">
         <ImageIcon size={17} className="text-orange-400 mt-0.5 shrink-0" />

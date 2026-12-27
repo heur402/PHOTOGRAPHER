@@ -42,7 +42,7 @@ const generateVideoThumbnail = (file) =>
   });
 
 // Upload multiple files with per-file onProgress(id, percent) callback
-export const uploadFiles = async (files, onProgress) => {
+export const uploadFiles = async (files, onProgress, description = '') => {
   // Pre-generate thumbnails for all video files
   const thumbnails = {};
   await Promise.all(
@@ -58,6 +58,7 @@ export const uploadFiles = async (files, onProgress) => {
       new Promise((resolve, reject) => {
         const form = new FormData();
         form.append('files', file);
+        if (description) form.append('description', description);
         // Only attach thumbnails map once (backend reads it per file by name)
         if (Object.keys(thumbnails).length)
           form.append('thumbnails', JSON.stringify(thumbnails));
@@ -111,3 +112,10 @@ export const deleteMedia = (id) =>
 
 export const clearTrash = () =>
   fetch(`${BASE}/trash/clear`, { method: 'DELETE', headers: authHeaders() }).then(handle);
+
+export const updateDescription = (id, description) =>
+  fetch(`${BASE}/${id}/description`, {
+    method: 'PUT',
+    headers: authHeaders(),
+    body: JSON.stringify({ description }),
+  }).then(handle);
