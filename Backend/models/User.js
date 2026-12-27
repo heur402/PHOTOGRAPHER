@@ -11,28 +11,16 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Hash password before saving (bcryptjs v3 uses callbacks, not Promises)
-userSchema.pre('save', function (next) {
-  if (!this.isModified('password')) return next();
-  const user = this;
-  bcrypt.genSalt(10, (err, salt) => {
-    if (err) return next(err);
-    bcrypt.hash(user.password, salt, (err, hash) => {
-      if (err) return next(err);
-      user.password = hash;
-      next();
-    });
-  });
+// Hash password before saving — skip if already a bcrypt hash
+userSchema.pre('save', async function () {
+  if (!this.isModified('password')) return;
+  if (this.password.startsWith('$2b$') || this.password.startsWith('$2a$')) return;
+  this.password = await bcrypt.hash(this.password, 10);
 });
 
 // Compare plain password with hashed
 userSchema.methods.matchPassword = function (enteredPassword) {
-  return new Promise((resolve, reject) => {
-    bcrypt.compare(enteredPassword, this.password, (err, isMatch) => {
-      if (err) return reject(err);
-      resolve(isMatch);
-    });
-  });
+  return bcrypt.compare(enteredPassword, this.password);
 };
 
 module.exports = mongoose.model('User', userSchema);
